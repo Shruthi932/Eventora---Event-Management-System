@@ -14,3 +14,6 @@ __pycache__/
 
 # IDE settings
 .vscode/
+# Node.js dependencies and build files
+node_modules/
+dist/

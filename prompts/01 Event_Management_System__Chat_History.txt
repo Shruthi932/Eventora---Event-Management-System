@@ -1,0 +1,2895 @@
+I ran the command `python -m venv venv`, but nothing appeared afterward. Is that normal?
+That's completely normal! 😊 The command:
+
+python -m venv venv
+
+usually creates the virtual environment silently. It does not display a success message.
+
+Let's verify that it worked.
+
+Step 1: Check the folder
+In your current terminal, run:
+
+dir
+
+You should see a folder named venv.
+
+Step 2: Activate the environment
+If the venv folder is present, run:
+
+.\venv\Scripts\Activate.ps1
+
+If activation succeeds, your terminal should look something like this:
+
+(venv) C:\Users\shrut\incubyte-event-booking\backend>
+Expected result (venv) appears at the beginning.
+
+Tell me whether you can see the venv folder and whether activation worked. We'll proceed to installing the packages after that.
+
+C:\Users\shrut\incubyte-event-booking\backend>python -m venv venv
+
+C:\Users\shrut\incubyte-event-booking\backend>.\venv\Scripts\Activate.ps1
+
+C:\Users\shrut\incubyte-event-booking\backend>.\venv\Scripts\Activate.ps1.\venv\Scripts\Activate.ps1
+The system cannot find the path specified.
+
+C:\Users\shrut\incubyte-event-booking\backend>.\venv\Scripts\Activate.ps1
+
+C:\Users\shrut\incubyte-event-booking\backend>..
+'..' is not recognized as an internal or external command,
+operable program or batch file.
+
+C:\Users\shrut\incubyte-event-booking\backend>
+No worries! Your virtual environment was likely created successfully. I noticed one important detail: your terminal is using Command Prompt (CMD), not PowerShell.
+
+That's why the PowerShell activation command isn't working as expected.
+
+Step 1: Activate using CMD
+Since your terminal shows:
+
+C:\Users\shrut\incubyte-event-booking\backend>
+Run this command instead:
+
+venv\Scripts\activate.bat
+Step 2: Verify activation
+If successful, your terminal should look like this:
+
+(venv) C:\Users\shrut\incubyte-event-booking\backend>
+Step 3: Install packages
+Once you see (venv), run:
+
+pip install fastapi "uvicorn[standard]" sqlalchemy pydantic-settings
+Then:
+
+pip install "python-jose[cryptography]" "passlib[bcrypt]"
+Finally:
+
+pip install pytest httpx
+For now, do only Step 1. Tell me whether (venv) appears. We'll move forward one step at a time.
+
+I have completed this step.
+Perfect! Your virtual environment is activated. 🎉
+
+Now let's install the backend dependencies.
+
+Step 2: Install packages
+Run these commands one at a time in the same terminal:
+
+1. Core backend packages
+
+pip install fastapi "uvicorn[standard]" sqlalchemy pydantic-settings
+2. Authentication packages
+
+pip install "python-jose[cryptography]" "passlib[bcrypt]"
+3. Testing packages
+
+pip install pytest httpx
+Wait for each installation to finish before running the next command.
+
+Step 3: Verify installation
+Run:
+
+pip list
+You should see packages such as fastapi, sqlalchemy, uvicorn, pytest, and httpx.
+
+Once installation is complete, tell me. Then we'll create our backend folder structure and write our first test before implementing the API (Test-Driven Development).
+
+The packages have been installed successfully.
+Excellent! Your Python environment and backend packages are ready. 🎉
+
+Now we'll build the project step by step, following Test-Driven Development (TDD): write a test first, see it fail, implement the feature, and make it pass.
+
+Step 3: Create the backend folder structure
+Inside your backend folder, create these folders and files.
+
+backend/
+│
+├── venv/
+├── app/
+│   ├── __init__.py
+│   ├── main.py
+│   ├── database.py
+│   ├── models/
+│   │   └── __init__.py
+│   ├── schemas/
+│   │   └── __init__.py
+│   ├── routes/
+│   │   └── __init__.py
+│   └── services/
+│       └── __init__.py
+│
+└── tests/
+    └── __init__.py
+Create the folders using CMD
+Run these commands one by one:
+
+mkdir app
+mkdir app\models
+mkdir app\schemas
+mkdir app\routes
+mkdir app\services
+mkdir tests
+Create the Python files
+Run:
+
+type nul > app\__init__.py
+type nul > app\main.py
+type nul > app\database.py
+type nul > app\models\__init__.py
+type nul > app\schemas\__init__.py
+type nul > app\routes\__init__.py
+type nul > app\services\__init__.py
+type nul > tests\__init__.py
+Open the incubyte-event-booking folder in VS Code.
+
+Why are we creating these folders?
+
+Folder/file
+
+Purpose
+
+main.py
+
+Starts our FastAPI application
+
+database.py
+
+Handles SQLite database connection
+
+models
+
+Defines database tables
+
+schemas
+
+Validates API request and response data
+
+routes
+
+Contains API endpoints
+
+services
+
+Contains business logic
+
+tests
+
+Contains automated tests
+
+This separation will help us write clean, maintainable code.
+
+Your next task: Create this structure and tell me when it's ready. Then we'll write our first test for the registration API—before writing its implementation.
+
+Step 1: Open the project
+Your current location is:
+
+Step 2: If code is not recognized
+If you see an error like 'code' is not recognized, try this:
+
+Open VS Code manually.
+
+Press Ctrl + Shift + P.
+
+Search for Shell Command: Install 'code' command in PATH if that option is available.
+
+Restart Command Prompt and try code .. again.
+
+Alternatively, in VS Code, go to File → Open Folder and select incubyte-event-booking.
+
+Recommended Open the main project folder, not just an individual Python file. This makes it easier to manage the backend, frontend, and tests together.
+
+I have opened the backend folder in VS Code. What should I do next?
+Great! Now we'll start building the actual backend.
+
+First, let's make sure your folder structure is ready.
+
+Step 1: Check your VS Code Explorer
+On the left side of VS Code, you should see your backend folder with this structure:
+
+backend
+├── venv
+├── app
+│   ├── __init__.py
+│   ├── main.py
+│   ├── database.py
+│   ├── models
+│   ├── schemas
+│   ├── routes
+│   └── services
+└── tests
+Step 2: Open main.py
+Expand the app folder.
+
+Click main.py.
+
+Paste this code:
+
+
+from fastapi import FastAPI
+
+app = FastAPI(
+    title="Event Ticket Booking System",
+    description="Backend API for managing events and ticket bookings",
+    version="1.0.0"
+)
+
+@app.get("/")
+def home():
+    return {"message": "Event Ticket Booking API is running!"}
+
+
+Save the file using Ctrl + S.
+
+Step 3: Run the application
+Open the VS Code terminal using:
+
+`Ctrl + `` (backtick)
+
+Make sure your terminal is inside the backend folder and (venv) is activated.
+
+Run:
+
+uvicorn app.main:app --reload
+You should see something similar to:
+
+Uvicorn running on http://127.0.0.1:8000
+Step 4: Test in your browser
+Open:
+
+<Link url="http://127.0.0.1:8000/" title="Test API homepage"/>
+
+<Link url="http://127.0.0.1:8000/docs" title="FastAPI Swagger documentation"/>
+
+You should see the API running message on the homepage and interactive API documentation at /docs.
+
+Why are we doing this first? We are checking that FastAPI works before adding authentication, events, bookings, and database logic.
+
+Once you see the message in your browser, tell me. Then we'll begin our first TDD task: user registration.
+
+I can't see an `app` folder inside the backend folder. What should I do?
+No problem! It looks like the app folder hasn't been created yet, or VS Code hasn't refreshed the folder view.
+
+Let's create it now.
+
+Step 1: Open the VS Code terminal
+Press `Ctrl + `` (backtick).
+
+Make sure your terminal is inside:
+
+C:\Users\shrut\incubyte-event-booking\backend>
+Step 2: Create the folders
+Copy and run these commands one by one:
+
+mkdir app
+mkdir app\models
+mkdir app\schemas
+mkdir app\routes
+mkdir app\services
+mkdir tests
+Step 3: Create the Python files
+Run:
+
+type nul > app\__init__.py
+type nul > app\main.py
+type nul > app\database.py
+type nul > app\models\__init__.py
+type nul > app\schemas\__init__.py
+type nul > app\routes\__init__.py
+type nul > app\services\__init__.py
+type nul > tests\__init__.py
+Step 4: Refresh VS Code
+In the Explorer panel on the left:
+
+Right-click the backend folder.
+
+Select Refresh (or click the refresh icon if available).
+
+Expand app.
+
+You should now see:
+
+backend
+├── venv
+├── app
+│   ├── __init__.py
+│   ├── main.py
+│   ├── database.py
+│   ├── models
+│   ├── schemas
+│   ├── routes
+│   └── services
+└── tests
+Do this first and tell me whether the app folder is visible. We'll continue only after the structure is correct.
+
+(venv) PS C:\Users\shrut\incubyte-event-booking\backend> type nul > app\__init__.py
+type : Cannot find path 'C:\Users\shrut\incubyte-event-booking\backend\nul' because it does not 
+exist.
+At line:1 char:1
++ type nul > app\__init__.py
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\shrut\...ing\backend\nul:String) [Get-C 
+   ontent], ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+Ah, I see the issue! Your VS Code terminal is now using PowerShell, not Command Prompt.
+
+In PowerShell, type nul > filename doesn't work because type is an alias for Get-Content.
+
+Let's use the correct PowerShell commands.
+
+Step 1: Check that the folders exist
+Run:
+
+dir
+
+If you can see the app folder, continue.
+
+Step 2: Create the Python files
+Copy and paste this entire block into PowerShell:
+
+New-Item app\__init__.py -ItemType File -Force
+New-Item app\main.py -ItemType File -Force
+New-Item app\database.py -ItemType File -Force
+New-Item app\models\__init__.py -ItemType File -Force
+New-Item app\schemas\__init__.py -ItemType File -Force
+New-Item app\routes\__init__.py -ItemType File -Force
+New-Item app\services\__init__.py -ItemType File -Force
+New-Item tests\__init__.py -ItemType File -Force
+
+Step 3: Verify
+Run:
+
+tree /F
+
+You should see the folders and Python files listed.
+
+One important thing: Your (venv) is visible, so your virtual environment is active. That's good!
+
+Tell me once the files are created. We'll then start writing our first test.
+
+Are PowerShell and the terminal the same thing, or are they different?
+They are related, but they are not exactly the same.
+
+1. Terminal
+A terminal is the window or interface where you type and execute commands.
+
+VS Code has a built-in terminal.
+
+2. PowerShell
+PowerShell is a command-line shell that runs inside the terminal. It understands and executes commands.
+
+3. Command Prompt (CMD)
+CMD is another command-line shell. It also runs inside a terminal, but some commands are different.
+
+Simple comparison
+Feature
+
+PowerShell
+
+CMD
+
+Type
+
+Shell
+
+Shell
+
+dir
+
+Yes
+
+Yes
+
+mkdir
+
+Yes
+
+Yes
+
+Create empty file
+
+New-Item file.py -ItemType File
+
+type nul > file.py
+
+Activate venv
+
+.\venv\Scripts\Activate.ps1
+
+venv\Scripts\activate.bat
+
+How to identify yours
+Look at the beginning of your VS Code terminal:
+
+PS C:\Users\...> means PowerShell.
+
+C:\Users\...> usually means CMD.
+
+My recommendation: Continue using PowerShell. It's perfectly suitable for our Python and FastAPI project. I'll give you PowerShell-compatible commands from now on. 😊
+
+PS C:\Users\...> means PowerShell.
+Correct! Since your terminal starts with PS, you're using PowerShell.
+
+We'll use PowerShell commands throughout this project.
+
+Your current terminal should look something like:
+
+(venv) PS C:\Users\shrut\incubyte-event-booking\backend>
+
+PS = PowerShell
+
+(venv) = Virtual environment activated
+
+backend = Your current project directory
+
+Now continue by running the New-Item commands I shared earlier to create the Python files.
+
+No need to switch to CMD! 😊
+
+│   │   │   base.py
+    │       │   │   │   bulk_persistence.py
+    │       │   │   │   clsregistry.py
+    │       │   │   │   collections.py
+    │       │   │   │   context.py
+    │       │   │   │   decl_api.py
+    │       │   │   │   decl_base.py
+    │       │   │   │   dependency.py
+    │       │   │   │   descriptor_props.py
+    │       │   │   │   dynamic.py
+    │       │   │   │   evaluator.py
+    │       │   │   │   events.py
+    │       │   │   │   exc.py
+    │       │   │   │   identity.py
+    │       │   │   │   instrumentation.py
+    │       │   │   │   interfaces.py
+    │       │   │   │   loading.py
+    │       │   │   │   mapped_collection.py
+    │       │   │   │   mapper.py
+    │       │   │   │   path_registry.py
+    │       │   │   │   persistence.py
+    │       │   │   │   properties.py
+    │       │   │   │   query.py
+    │       │   │   │   relationships.py
+    │       │   │   │   scoping.py
+    │       │   │   │   session.py
+    │       │   │   │   state.py
+    │       │   │   │   state_changes.py
+    │       │   │   │   strategies.py
+    │       │   │   │   strategy_options.py
+    │       │   │   │   sync.py
+    │       │   │   │   unitofwork.py
+    │       │   │   │   util.py
+    │       │   │   │   writeonly.py
+    │       │   │   │   _orm_constructors.py
+    │       │   │   │   _typing.py
+    │       │   │   │   __init__.py
+    │       │   │   │   
+    │       │   │   └───__pycache__
+    │       │   │           attributes.cpython-311.pyc
+    │       │   │           base.cpython-311.pyc
+    │       │   │           bulk_persistence.cpython-311.pyc
+    │       │   │           clsregistry.cpython-311.pyc
+    │       │   │           collections.cpython-311.pyc
+    │       │   │           context.cpython-311.pyc
+    │       │   │           decl_api.cpython-311.pyc
+    │       │   │           decl_base.cpython-311.pyc
+    │       │   │           dependency.cpython-311.pyc
+    │       │   │           descriptor_props.cpython-311.pyc
+    │       │   │           dynamic.cpython-311.pyc
+    │       │   │           evaluator.cpython-311.pyc
+    │       │   │           events.cpython-311.pyc
+    │       │   │           exc.cpython-311.pyc
+    │       │   │           identity.cpython-311.pyc
+    │       │   │           instrumentation.cpython-311.pyc
+    │       │   │           interfaces.cpython-311.pyc
+    │       │   │           loading.cpython-311.pyc
+    │       │   │           mapped_collection.cpython-311.pyc
+    │       │   │           mapper.cpython-311.pyc
+    │       │   │           path_registry.cpython-311.pyc
+    │       │   │           persistence.cpython-311.pyc
+    │       │   │           properties.cpython-311.pyc
+    │       │   │           query.cpython-311.pyc
+    │       │   │           relationships.cpython-311.pyc
+    │       │   │           scoping.cpython-311.pyc
+    │       │   │           session.cpython-311.pyc
+    │       │   │           state.cpython-311.pyc
+    │       │   │           state_changes.cpython-311.pyc
+    │       │   │           strategies.cpython-311.pyc
+    │       │   │           strategy_options.cpython-311.pyc
+    │       │   │           sync.cpython-311.pyc
+    │       │   │           unitofwork.cpython-311.pyc
+    │       │   │           util.cpython-311.pyc
+    │       │   │           writeonly.cpython-311.pyc
+    │       │   │           _orm_constructors.cpython-311.pyc
+    │       │   │           _typing.cpython-311.pyc
+    │       │   │           __init__.cpython-311.pyc
+    │       │   │           
+    │       │   ├───pool
+    │       │   │   │   base.py
+    │       │   │   │   events.py
+    │       │   │   │   impl.py
+    │       │   │   │   __init__.py
+    │       │   │   │   
+    │       │   │   └───__pycache__
+    │       │   │           base.cpython-311.pyc
+    │       │   │           events.cpython-311.pyc
+    │       │   │           impl.cpython-311.pyc
+    │       │   │           __init__.cpython-311.pyc
+    │       │   │           
+    │       │   ├───sql
+    │       │   │   │   annotation.py
+    │       │   │   │   base.py
+    │       │   │   │   cache_key.py
+    │       │   │   │   coercions.py
+    │       │   │   │   compiler.py
+    │       │   │   │   crud.py
+    │       │   │   │   ddl.py
+    │       │   │   │   default_comparator.py
+    │       │   │   │   dml.py
+    │       │   │   │   elements.py
+    │       │   │   │   events.py
+    │       │   │   │   expression.py
+    │       │   │   │   functions.py
+    │       │   │   │   lambdas.py
+    │       │   │   │   naming.py
+    │       │   │   │   operators.py
+    │       │   │   │   roles.py
+    │       │   │   │   schema.py
+    │       │   │   │   selectable.py
+    │       │   │   │   sqltypes.py
+    │       │   │   │   traversals.py
+    │       │   │   │   type_api.py
+    │       │   │   │   util.py
+    │       │   │   │   visitors.py
+    │       │   │   │   _annotated_cols.py
+    │       │   │   │   _cache_key_cy.cp311-win_amd64.pyd
+    │       │   │   │   _cache_key_cy.py
+    │       │   │   │   _dml_constructors.py
+    │       │   │   │   _elements_constructors.py
+    │       │   │   │   _orm_types.py
+    │       │   │   │   _selectable_constructors.py
+    │       │   │   │   _typing.py
+    │       │   │   │   _util_cy.cp311-win_amd64.pyd
+    │       │   │   │   _util_cy.pxd
+    │       │   │   │   _util_cy.py
+    │       │   │   │   __init__.py
+    │       │   │   │   
+    │       │   │   └───__pycache__
+    │       │   │           annotation.cpython-311.pyc
+    │       │   │           base.cpython-311.pyc
+    │       │   │           cache_key.cpython-311.pyc
+    │       │   │           coercions.cpython-311.pyc
+    │       │   │           compiler.cpython-311.pyc
+    │       │   │           crud.cpython-311.pyc
+    │       │   │           ddl.cpython-311.pyc
+    │       │   │           default_comparator.cpython-311.pyc
+    │       │   │           dml.cpython-311.pyc
+    │       │   │           elements.cpython-311.pyc
+    │       │   │           events.cpython-311.pyc
+    │       │   │           expression.cpython-311.pyc
+    │       │   │           functions.cpython-311.pyc
+    │       │   │           lambdas.cpython-311.pyc
+    │       │   │           naming.cpython-311.pyc
+    │       │   │           operators.cpython-311.pyc
+    │       │   │           roles.cpython-311.pyc
+    │       │   │           schema.cpython-311.pyc
+    │       │   │           selectable.cpython-311.pyc
+    │       │   │           sqltypes.cpython-311.pyc
+    │       │   │           traversals.cpython-311.pyc
+    │       │   │           type_api.cpython-311.pyc
+    │       │   │           util.cpython-311.pyc
+    │       │   │           visitors.cpython-311.pyc
+    │       │   │           _annotated_cols.cpython-311.pyc
+    │       │   │           _cache_key_cy.cpython-311.pyc
+    │       │   │           _dml_constructors.cpython-311.pyc
+    │       │   │           _elements_constructors.cpython-311.pyc
+    │       │   │           _orm_types.cpython-311.pyc
+    │       │   │           _selectable_constructors.cpython-311.pyc
+    │       │   │           _typing.cpython-311.pyc
+    │       │   │           _util_cy.cpython-311.pyc
+    │       │   │           __init__.cpython-311.pyc
+    │       │   │           
+    │       │   ├───testing
+    │       │   │   │   assertions.py
+    │       │   │   │   assertsql.py
+    │       │   │   │   asyncio.py
+    │       │   │   │   cancellation.py
+    │       │   │   │   config.py
+    │       │   │   │   engines.py
+    │       │   │   │   entities.py
+    │       │   │   │   exclusions.py
+    │       │   │   │   pickleable.py
+    │       │   │   │   profiles_file.py
+    │       │   │   │   profiling.py
+    │       │   │   │   provision.py
+    │       │   │   │   requirements.py
+    │       │   │   │   schema.py
+    │       │   │   │   util.py
+    │       │   │   │   warnings.py
+    │       │   │   │   __init__.py
+    │       │   │   │   
+    │       │   │   ├───fixtures
+    │       │   │   │   │   base.py
+    │       │   │   │   │   mypy.py
+    │       │   │   │   │   orm.py
+    │       │   │   │   │   sql.py
+    │       │   │   │   │   __init__.py
+    │       │   │   │   │   
+    │       │   │   │   └───__pycache__
+    │       │   │   │           base.cpython-311.pyc
+    │       │   │   │           mypy.cpython-311.pyc
+    │       │   │   │           orm.cpython-311.pyc
+    │       │   │   │           sql.cpython-311.pyc
+    │       │   │   │           __init__.cpython-311.pyc
+    │       │   │   │           
+    │       │   │   ├───plugin
+    │       │   │   │   │   bootstrap.py
+    │       │   │   │   │   plugin_base.py
+    │       │   │   │   │   pytestplugin.py
+    │       │   │   │   │   __init__.py
+    │       │   │   │   │   
+    │       │   │   │   └───__pycache__
+    │       │   │   │           bootstrap.cpython-311.pyc
+    │       │   │   │           plugin_base.cpython-311.pyc
+    │       │   │   │           pytestplugin.cpython-311.pyc
+    │       │   │   │           __init__.cpython-311.pyc
+    │       │   │   │           
+    │       │   │   ├───suite
+    │       │   │   │   │   test_cte.py
+    │       │   │   │   │   test_ddl.py
+    │       │   │   │   │   test_dialect.py
+    │       │   │   │   │   test_insert.py
+    │       │   │   │   │   test_reflection.py
+    │       │   │   │   │   test_results.py
+    │       │   │   │   │   test_rowcount.py
+    │       │   │   │   │   test_select.py
+    │       │   │   │   │   test_sequence.py
+    │       │   │   │   │   test_table_via_select.py
+    │       │   │   │   │   test_types.py
+    │       │   │   │   │   test_unicode_ddl.py
+    │       │   │   │   │   test_update_delete.py
+    │       │   │   │   │   __init__.py
+    │       │   │   │   │   
+    │       │   │   │   └───__pycache__
+    │       │   │   │           test_cte.cpython-311.pyc
+    │       │   │   │           test_ddl.cpython-311.pyc
+    │       │   │   │           test_dialect.cpython-311.pyc
+    │       │   │   │           test_insert.cpython-311.pyc
+    │       │   │   │           test_reflection.cpython-311.pyc
+    │       │   │   │           test_results.cpython-311.pyc
+    │       │   │   │           test_rowcount.cpython-311.pyc
+    │       │   │   │          
+Good! I can see from your output that the virtual environment and packages are installed correctly. However, your output contains mostly the contents of venv, so we need to check whether our project folders were created.
+
+Step 1: Check the backend folders
+Run this in PowerShell:
+
+Get-ChildItem -Directory | Select-Object Name
+
+You should ideally see:
+
+app
+tests
+venv
+Step 2: If app and tests are missing
+Run:
+
+New-Item -ItemType Directory -Force app, app\models, app\schemas, app\routes, app\services, tests
+
+Then create the Python files:
+
+New-Item -ItemType File -Force app\__init__.py, app\main.py, app\database.py, app\models\__init__.py, app\schemas\__init__.py, app\routes\__init__.py, app\services\__init__.py, tests\__init__.py
+
+Step 3: Verify
+Run:
+
+tree /A /F app
+
+You should see our app folder and its Python files.
+
+Please share the output of Step 1 first. I want to make sure we don't accidentally create duplicate folders.
+
+I can see the `app`, `tests`, and `venv` folders.
+Perfect! That means your three main folders are ready:
+
+app – where we'll write the backend code.
+
+tests – where we'll write and run our test cases.
+
+venv – your Python virtual environment.
+
+Next step: create the required files.
+
+In your PowerShell terminal, make sure you're inside the backend folder and run:
+
+New-Item -ItemType File -Force app\__init__.py, app\main.py, app\database.py, app\models\__init__.py, app\schemas\__init__.py, app\routes\__init__.py, app\services\__init__.py, tests\__init__.py
+
+Then run:
+
+tree /A /F app
+
+Share the output with me. We'll verify the structure before writing our first test.
+
+==================== 02 AI PROMPT ====================
+
+C:\USERS\SHRUT\INCUBYTE-EVENT-BOOKING\BACKEND\APP
+|   database.py
+|   main.py
+|   __init__.py
+|   
++---models
+|       __init__.py
+|       
++---routes
+|       __init__.py
+|       
++---schemas
+|       __init__.py
+|       
+\---services
+        __init__.py
+Great! Your app folder structure is correct. All the required files and subfolders are present.
+
+One small thing: we also need to verify that the tests folder exists and contains __init__.py.
+
+Run this command in PowerShell:
+
+tree /A /F tests
+
+If you see __init__.py, we're ready to start Step 2: writing our first test using TDD.
+
+We'll begin with user registration and follow the Red → Green → Refactor approach.
+
+C:\USERS\SHRUT\INCUBYTE-EVENT-BOOKING\BACKEND\TESTS
+    __init__.py
+    
+No subfolders exist
+Perfect! Your backend folder structure is now complete. We don't need any subfolders inside tests at this stage.
+
+Here is what we have:
+
+backend/
+│
+├── app/
+│   ├── __init__.py
+│   ├── main.py
+│   ├── database.py
+│   ├── models/
+│   ├── routes/
+│   ├── schemas/
+│   └── services/
+│
+├── tests/
+│   └── __init__.py
+│
+└── venv/
+Step 2: Create your first test file
+We'll follow TDD, which means write the test first, then implement the feature.
+
+Our first feature is user registration. Before writing the actual registration code, let's create a test file.
+
+In your PowerShell terminal, run:
+
+New-Item -ItemType File -Force tests\test_auth.py
+
+Then open tests/test_auth.py in VS Code.
+
+Don't write any code yet. Tell me once the file is created, and I'll explain our first test line by line.
+
+Yes, I have created the file. What is the next step?
+Great! Now let's write our first test: successful user registration.
+
+Open tests/test_auth.py and paste this code:
+
+from fastapi.testclient import TestClient
+from app.main import app
+
+client = TestClient(app)
+
+def test_user_registration():
+    response = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Shruthi",
+            "email": "shruthi@example.com",
+            "password": "Test@123"
+        }
+    )
+
+    assert response.status_code == 201
+    assert response.json()["email"] == "shruthi@example.com"
+What does this test check?
+TestClient lets us test our FastAPI application without starting a server.
+client.post() sends a registration request to our API.
+json contains the details a new user submits.
+assert response.status_code == 201 checks that registration was successful.
+The final assertion checks that the API returns the registered email.
+Important: This test will fail initially because we haven't implemented the registration endpoint yet. That's expected in TDD — this is our Red stage.
+
+Save the file and run:
+
+pytest -v
+Share the output with me. We'll understand the failure before writing the implementation.
+
+(venv) PS C:\Users\shrut\incubyte-event-booking\backend> pytest -v
+========================================================== test session starts ===========================================================
+platform win32 -- Python 3.11.9, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\shrut\incubyte-event-booking\backend\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\shrut\incubyte-event-booking\backend
+plugins: anyio-4.16.0
+collected 0 items / 1 error                                                                                                               
+
+================================================================= ERRORS =================================================================
+__________________________________________________ ERROR collecting tests/test_auth.py ___________________________________________________
+ImportError while importing test module 'C:\Users\shrut\incubyte-event-booking\backend\tests\test_auth.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_auth.py:2: in <module>
+    from app.main import app
+E   ImportError: cannot import name 'app' from 'app.main' (C:\Users\shrut\incubyte-event-booking\backend\app\main.py)
+============================================================ warnings summary ============================================================
+venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\shrut\incubyte-event-booking\backend\venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using httpxwith starlette.testclient is deprecated; install httpx2 instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================================================== short test summary info =========================================================
+ERROR tests/test_auth.py
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+====================================================== 1 warning, 1 error in 2.41s =
+Good! We found the issue. Don't worry — this is a normal setup issue, not a problem with your test logic.
+
+Why did this happen?
+The error says:
+
+ImportError: cannot import name 'app' from 'app.main'
+Your test is trying to import app from app/main.py, but that file is currently empty. We haven't created the FastAPI application yet.
+
+Let's fix that first.
+
+Step 1: Add the FastAPI application
+Open app/main.py and paste:
+
+from fastapi import FastAPI
+
+app = FastAPI(
+    title="Event Ticket Booking System",
+    description="API for managing events and ticket bookings",
+    version="1.0.0"
+)
+
+Save the file.
+
+Step 2: Run the test again
+pytest -v
+
+Now the test should be collected and executed. It will probably fail with a 404 Not Found because the registration endpoint doesn't exist yet.
+
+That's the failure we want for our TDD Red stage.
+
+One important distinction: Creating the FastAPI app is project setup. We are still writing the registration feature test before implementing the registration endpoint.
+
+Share the new output, and we'll take the next step together.
+
+assert response.status_code == 201
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests\test_auth.py:17: AssertionError
+============================================================ warnings summary ============================================================
+venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\shrut\incubyte-event-booking\backend\venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using httpxwith starlette.testclient is deprecated; install httpx2 instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================================================== short test summary info =========================================================
+FAILED tests/test_auth.py::test_user_registration - assert 404 == 201
+====================================================== 1 failed,
+Excellent! (Red stage achieved)
+
+This is exactly the failure we expected.
+
+404 means the registration URL /api/auth/register does not exist yet.
+201 is the expected response when a user is successfully registered.
+Our test is working, and now we need to implement the feature.
+Step 3: Create the user database model
+Before implementing registration, we need somewhere to store user details. We'll use SQLite, so user information remains saved even after restarting the application.
+
+Open app/database.py and paste:
+
+from sqlalchemy import create_engine
+from sqlalchemy.orm import declarative_base, sessionmaker
+
+DATABASE_URL = "sqlite:///./event_booking.db"
+
+engine = create_engine(
+    DATABASE_URL,
+    connect_args={"check_same_thread": False}
+)
+
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine
+)
+
+Base = declarative_base()
+
+Understand what this does
+Code	Purpose
+create_engine	Connects Python to SQLite
+DATABASE_URL	Defines the database file location
+SessionLocal	Creates database sessions for queries
+Base	Parent class for our database models
+Next, open app/models/__init__.py. We'll keep it empty for now.
+
+Your task: Paste the database code, save it, and tell me when it's done. Then we'll create the User model and understand each field before moving forward.
+done
+Great! Now we've configured the SQLite database connection.
+
+Step 4: Create the User model
+A model defines how user information is stored in the database.
+
+Open app/models/__init__.py and paste:
+
+from sqlalchemy import Column, Integer, String
+from app.database import Base
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), nullable=False)
+    email = Column(String(255), unique=True, index=True, nullable=False)
+    hashed_password = Column(String(255), nullable=False)
+    role = Column(String(20), default="user", nullable=False)
+
+Understand the fields
+Field
+
+Purpose
+
+id
+
+Unique ID for each user
+
+name
+
+User's name
+
+email
+
+Unique email address
+
+hashed_password
+
+Stores the hashed password, never the original password
+
+role
+
+Identifies whether the user is a regular user or admin
+
+Important concepts:
+
+primary_key=True: identifies each database record uniquely.
+
+unique=True: prevents two accounts from using the same email.
+
+nullable=False: makes the field mandatory.
+
+default="user": new accounts are regular users unless explicitly assigned another role.
+
+Save the file.
+
+Then tell me when you're done. Next, we'll create the registration request schema and learn how FastAPI validates incoming data.
+
+I have completed the changes. What should I do next?
+Nice! We've created the database model. Now let's define what information the registration API should accept.
+
+Step 5: Create the registration schema
+A schema validates the data coming from the user before we save it to the database.
+
+Open app/schemas/__init__.py and paste:
+
+from pydantic import BaseModel, EmailStr, Field
+
+
+class UserRegister(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    email: EmailStr
+    password: str = Field(min_length=8)
+
+Understand the code
+BaseModel: provides data validation through Pydantic.
+
+name: must contain at least 2 characters.
+
+EmailStr: checks whether the email has a valid format.
+
+password: must contain at least 8 characters.
+
+Field: lets us define validation rules.
+
+One small installation step: EmailStr requires an additional package.
+
+Run this in your activated virtual environment:
+
+pip install email-validator
+
+Then save your file.
+
+Tell me once both steps are complete. Next, we'll write the registration service, including password hashing and duplicate-email handling.
+
+done'
+Great! Now we have:
+
+Database connection.
+
+User database model.
+
+Registration schema with input validation.
+
+Step 6: Create the registration service
+The service contains the actual business logic for registering a user.
+
+We'll use password hashing so that passwords are never stored as plain text.
+
+Open app/services/__init__.py and paste:
+
+from sqlalchemy.orm import Sessionfrom passlib.context import CryptContextfrom app.models import Userfrom app.schemas import UserRegisterpwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")def register_user(user_data: UserRegister, db: Session):    existing_user = db.query(User).filter(        User.email == user_data.email    ).first()    if existing_user:        return None    hashed_password = pwd_context.hash(user_data.password)    new_user = User(        name=user_data.name,        email=user_data.email,        hashed_password=hashed_password    )    db.add(new_user)    db.commit()    db.refresh(new_user)    return new_user
+Understand the flow
+1. Check existing user: Looks for an account with the same email.
+2. Prevent duplicates: Returns None if the email is already registered.
+3. Hash password: Converts the original password into a secure hash.
+4. Create user: Prepares a new database record.
+5. Save user: db.commit() saves it permanently.
+6. Refresh: Retrieves the saved record, including its generated ID.
+Don't worry if the code looks unfamiliar. We'll revisit it during interview preparation.
+
+Your task: Paste and save this code in app/services/__init__.py. Tell me when it's done. Next, we'll connect the service to the registration API route.
+
+done'
+Good! Now we're ready to connect everything.
+Step 7: Create the registration API route
+The route receives the HTTP request, gets a database session, calls our service, and sends the response.
+
+Open app/routes/__init__.py and paste:
+from fastapi import APIRouter, Depends, HTTPExceptionfrom sqlalchemy.orm import Sessionfrom app.database import SessionLocalfrom app.schemas import UserRegisterfrom app.services import register_userrouter = APIRouter()def get_db():    db = SessionLocal()    try:        yield db    finally:        db.close()@router.post("/api/auth/register", status_code=201)def register(user_data: UserRegister, db: Session = Depends(get_db)):    new_user = register_user(user_data, db)    if new_user is None:        raise HTTPException(            status_code=400,            detail="Email already registered"        )    return {        "message": "User registered successfully",        "email": new_user.email    }
+Understand the important concepts
+- APIRouter(): groups related API endpoints.
+- @router.post(...): creates a POST endpoint.
+- Depends(get_db): provides a database session to the API.
+- HTTPException: returns an error when the email already exists.
+- status_code=201: indicates successful resource creation.
+Step 8: Connect the route to FastAPI
+Open app/main.py.
+
+Replace its existing contents with:
+from fastapi import FastAPIfrom app.database import Base, enginefrom app.routes import routerBase.metadata.create_all(bind=engine)app = FastAPI(    title="Event Ticket Booking System",    description="API for managing events and ticket bookings",    version="1.0.0")app.include_router(router)
+This creates the database tables and registers our API route.
+
+Your task: Save both files. Don't run the tests just yet. Tell me when you've completed these changes, and we'll check everything together.
+
+I have completed the changes. What should I do next?
+Excellent! We've connected the registration API to the FastAPI application.
+
+Now let's check whether our implementation passes the test.
+Step 9: Run the test
+In your activated PowerShell terminal, run:
+pytest -v
+Our expected result is:
+Expected: 1 passed
+If it passes, we've completed the first Green stage of TDD.
+
+If you see an error, don't change anything yet. Share the complete error output with me so we can fix it together.
+
+Remember: Our goal is not just to make the code work; it's to understand why it works.
+
+Yes, all the tests passed successfully.
+Excellent! 🎉 Your first feature is working!
+Green stage achieved
+You've successfully completed your first TDD cycle:
+RED
+Test failed: Registration endpoint returned 404.
+GREEN
+Test passed: Registration endpoint returned 201.
+REFACTOR
+Next: Improve and extend the implementation while keeping tests passing.
+What you've built so far
+- SQLite database connection.
+- User model with unique email.
+- Registration schema and validation.
+- Password hashing.
+- Registration service.
+- Registration API endpoint.
+- First passing automated test.
+Step 10: Add a duplicate-email test
+A good registration system should not allow the same email address to register twice.
+
+Open tests/test_auth.py and add this function below your existing test:
+def test_duplicate_email_registration():    response = client.post(        "/api/auth/register",        json={            "name": "Shruthi",            "email": "shruthi@example.com",            "password": "Test@123"        }    )    assert response.status_code == 400    assert response.json()["detail"] == "Email already registered"
+Save the file and run:
+pytest -v
+Both tests should pass because the first test creates the account and the second checks that duplicate registration is rejected.
+
+Share the result. We'll continue building this carefully, one feature at a time.
+
+from fastapi.testclient import TestClient
+from app.main import app
+
+client = TestClient(app)
+
+
+def test_user_registration():
+    response = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Shruthi",
+            "email": "shruthi@example.com",
+            "password": "Test@123"
+        }
+    )
+
+    assert response.status_code == 201
+    assert response.json()["email"] == "shruthi@example.com"
+
+    def test_duplicate_email_registration():
+    response = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Shruthi",
+            "email": "shruthi@example.com",
+            "password": "Test@123"
+        }
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Email already registered"
+I spotted a small indentation mistake in your code. No worries! The second test is accidentally placed inside the first test function.
+
+In Python, each test function should start at the left margin, without indentation.
+
+Replace the complete contents of tests/test_auth.py with this corrected version:
+from fastapi.testclient import TestClientfrom app.main import appclient = TestClient(app)def test_user_registration():    response = client.post(        "/api/auth/register",        json={            "name": "Shruthi",            "email": "shruthi@example.com",            "password": "Test@123"        }    )    assert response.status_code == 201    assert response.json()["email"] == "shruthi@example.com"def test_duplicate_email_registration():    response = client.post(        "/api/auth/register",        json={            "name": "Shruthi",            "email": "shruthi@example.com",            "password": "Test@123"        }    )    assert response.status_code == 400    assert response.json()["detail"] == "Email already registered"
+What was wrong?
+Your original code had:
+    def test_duplicate_email_registration():
+It had four spaces before def. Removing those spaces makes it a separate test.
+
+Now:
+1. Save the file.
+2. Run pytest -v.
+3. Share the output.
+Expected: 2 passed.
+
+One note: these tests currently share the same SQLite database, so their result depends on the first test running before the second. We'll improve test isolation with a separate test database as we develop.
+
+tests/test_auth.py::test_user_registration FAILED                                                                                   [ 50%]
+tests/test_auth.py::test_duplicate_email_registration PASSED                                                                        [100%]
+
+================================================================ FAILURES ================================================================
+_________________________________________________________ test_user_registration _________________________________________________________
+
+    def test_user_registration():
+        response = client.post(
+            "/api/auth/register",
+            json={
+                "name": "Shruthi",
+                "email": "shruthi@example.com",
+                "password": "Test@123"
+            }
+        )
+    
+>       assert response.status_code == 201
+E       assert 400 == 201
+E        +  where 400 = <Response [400 Bad Request]>.status_code
+
+tests\test_auth.py:18: AssertionError
+============================================================ warnings summary ============================================================
+venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\shrut\incubyte-event-booking\backend\venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using httpxwith starlette.testclient is deprecated; install httpx2 instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================================================== short test summary info =========================================================
+FAILED tests/test_auth.py::test_user_registration - assert 400 == 201
+================================================= 1 failed,
+I found the reason! Your registration logic is working, but we're facing a test database issue, not an API bug.
+Why did this happen?
+Remember, we're using SQLite, which permanently saves registered users.
+
+During an earlier test run, shruthi@example.com was already registered. When you ran the tests again, the first test received 400 because that email already existed.
+
+We need to clean up test data before and after each test.
+Step 1: Update tests/test_auth.py
+Replace your existing code with this:
+import pytestfrom fastapi.testclient import TestClientfrom app.main import appfrom app.database import SessionLocalfrom app.models import Userclient = TestClient(app)@pytest.fixture(autouse=True)def clean_test_user():    db = SessionLocal()    db.query(User).filter(        User.email == "shruthi@example.com"    ).delete()    db.commit()    db.close()    yield    db = SessionLocal()    db.query(User).filter(        User.email == "shruthi@example.com"    ).delete()    db.commit()    db.close()def test_user_registration():    response = client.post(        "/api/auth/register",        json={            "name": "Shruthi",            "email": "shruthi@example.com",
+Step 2: Run the tests
+pytest -v
+Expected result:
+2 passed
+What is a pytest fixture?
+A fixture prepares the environment for a test.
+
+Here, autouse=True automatically runs our cleanup fixture for every test. It removes the test user's old record before execution and cleans it up afterward.
+
+This makes our tests repeatable.
+
+Share your next test output. We'll make sure this works before moving on to login and JWT authentication.
+
+The test result shows that 2 tests passed.
+Excellent! 🎉 Both registration tests are passing.
+2 / 2 tests passed
+You've now completed:
+- Successful user registration.
+- Duplicate email prevention.
+- Password hashing.
+- Database persistence.
+- Test cleanup using pytest fixtures.
+Step 11: Let's improve registration testing
+Before moving to login, we should test one more important case: invalid registration details.
+
+For example:
+- Name with fewer than 2 characters.
+- Invalid email format.
+- Password shorter than 8 characters.
+Add this test to tests/test_auth.py:
+def test_registration_with_invalid_email():    response = client.post(        "/api/auth/register",        json={            "name": "Shruthi",            "email": "invalid-email",            "password": "Test@123"        }    )    assert response.status_code == 422
+Why 422? FastAPI uses this status code when incoming request data fails validation.
+
+Run:
+pytest -v
+Expected: 3 passed.
+
+After that, we'll move to login and JWT authentication. This is an important part of your apprenticeship assessment.
+
+Yes, all 3 tests passed successfully.
+Fantastic! 🎉 Your registration feature now has 3 passing tests.
+Registration tests: 3/3 passed
+We've tested:
+1. Successful registration.
+2. Duplicate email rejection.
+3. Invalid email rejection.
+Step 12: Start login functionality
+Now we'll build login authentication.
+
+The login process should:
+1. Accept the user's email and password.
+2. Find the user in the database.
+3. Verify the password against the stored password hash.
+4. Generate a JWT access token if the credentials are correct.
+5. Reject incorrect credentials.
+Before writing the login code, let's follow TDD again.
+Add a login test
+Open tests/test_auth.py and add this test at the bottom:
+def test_user_login():    # First, register the user    client.post(        "/api/auth/register",        json={            "name": "Shruthi",            "email": "shruthi@example.com",            "password": "Test@123"        }    )    # Then, try to log in    response = client.post(        "/api/auth/login",        json={            "email": "shruthi@example.com",            "password": "Test@123"        }    )    assert response.status_code == 200    assert "access_token" in response.json()    assert response.json()["token_type"] == "bearer"
+Run the test
+pytest -v
+Expected for now: the new login test fails with 404 because we haven't implemented the login endpoint.
+
+This is our next Red stage.
+
+Share the output before we implement login. We'll build JWT authentication step by step so you can explain it confidently in your interview.
+
+with starlette.testclient is deprecated; install httpx2 instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================================================== short test summary info =========================================================
+FAILED tests/test_auth.py::test_user_login - assert 404 == 200
+================================================= 1 failed, 3 passed,
+Perfect! This is the expected result. 😊
+Red stage achieved
+Your test results mean:
+- Registration: 3 tests passed.
+- Login: 1 test failed because /api/auth/login doesn't exist yet.
+- The 404 is expected at this stage.
+The httpx deprecation warning is separate from the failed test. We can address it later; it isn't stopping your tests.
+Step 13: Create the login schema
+First, we need to define what information the login API accepts.
+
+Open app/schemas/__init__.py and add this below your existing UserRegister class:
+class UserLogin(BaseModel):    email: EmailStr    password: str
+Understand the difference
+Schema	Purpose
+UserRegister	Name, email and password
+UserLogin	Email and password
+We don't ask for the user's name during login because their account already exists.
+
+Your task: Add this class and save the file.
+
+Tell me when it's done. Next, we'll implement password verification and JWT token generation.
+
+I have completed the changes. What should I do next?
+Great! Now let's implement the login logic.
+Step 14: Add the login service
+Open app/services/__init__.py.
+
+Add the following code below your existing register_user() function:
+from jose import jwtfrom datetime import datetime, timedelta, timezonefrom app.schemas import UserLoginSECRET_KEY = "change-this-to-a-long-random-secret"ALGORITHM = "HS256"ACCESS_TOKEN_EXPIRE_MINUTES = 30def login_user(user_data: UserLogin, db: Session):    user = db.query(User).filter(        User.email == user_data.email    ).first()    if not user:        return None    password_is_valid = pwd_context.verify(        user_data.password,        user.hashed_password    )    if not password_is_valid:        return None    expire = datetime.now(timezone.utc) + timedelta(        minutes=ACCESS_TOKEN_EXPIRE_MINUTES    )    token_data = {        "sub": str(user.id),        "exp": expire    }    access_token = jwt.encode(
+Also add these imports at the top of the file if they aren't already there:
+from jose import jwtfrom datetime import datetime, timedelta, timezonefrom app.schemas import UserLogin
+Understand the login process
+1. Find the user using their email.
+2. Verify the entered password against the stored hash.
+3. Reject the login if the user doesn't exist or the password is incorrect.
+4. Create an expiry time of 30 minutes.
+5. Generate a JWT containing the user's ID and expiry time.
+6. Return the access token.
+What is JWT?
+
+JWT stands for JSON Web Token. It is a token that the server generates after successful login. The client sends this token with future requests to prove its identity.
+
+Security note: This is a development secret for now. Before submission, we'll move it into an environment variable and use a strong random secret.
+
+Save the file and tell me when you're done. Next, we'll connect login to the API route.
+
+I have completed the changes. What should I do next?
+Great! We've implemented the core login logic, including password verification and JWT generation.
+Step 15: Create the login API endpoint
+Open app/routes/__init__.py.
+
+First, update your schema import:
+from app.schemas import UserRegister, UserLogin
+Then update your service import:
+from app.services import register_user, login_user
+Now, add this code below your existing registration endpoint:
+@router.post("/api/auth/login")def login(user_data: UserLogin, db: Session = Depends(get_db)):    access_token = login_user(user_data, db)    if access_token is None:        raise HTTPException(            status_code=401,            detail="Invalid email or password"        )    return {        "access_token": access_token,        "token_type": "bearer"    }
+Understand the response
+When login succeeds, the API returns:
+{
+    "access_token": "your-generated-jwt-token",
+    "token_type": "bearer"
+}
+- access_token: proves the user has authenticated.
+- bearer: tells the client how to send the token in future requests.
+When the credentials are incorrect, the API returns 401 Unauthorized.
+Your task
+1. Update the two imports.
+2. Add the login endpoint.
+3. Save the file.
+4. Run:
+pytest -v
+Our expected result is 4 passed.
+
+Share the output, and we'll check the JWT login functionality together.
+
+The test passed successfully.
+Excellent! 🎉 Your login functionality is working.
+4 tests passed
+You've now completed both registration and login.
+What you've built
+Feature	Status
+User registration	Passed
+Duplicate email prevention	Passed
+Invalid email validation	Passed
+User login with JWT	Passed
+Step 16: Test incorrect login credentials
+We should also verify that someone cannot log in with an incorrect password.
+
+Add this test at the bottom of tests/test_auth.py:
+def test_login_with_wrong_password():    client.post(        "/api/auth/register",        json={            "name": "Shruthi",            "email": "shruthi@example.com",            "password": "Test@123"        }    )    response = client.post(        "/api/auth/login",        json={            "email": "shruthi@example.com",            "password": "Wrong@123"        }    )    assert response.status_code == 401    assert response.json()["detail"] == "Invalid email or password"
+Run:
+pytest -v
+Expected: 5 passed.
+
+This test checks an important security rule: incorrect credentials must never generate an access token.
+
+Once this passes, we'll work on protecting endpoints using JWT authentication.
+
+The test passed successfully.
+Worked for 7s
+Excellent! 🎉 All 5 authentication tests are passing.
+5 / 5 tests passed
+You've completed:
+- User registration.
+- Duplicate email prevention.
+- Invalid email validation.
+- Successful login with JWT.
+- Rejection of incorrect passwords.
+Step 17: Verify JWT authentication
+So far, we've generated a JWT token during login. But we haven't yet verified that the server can validate that token when the user accesses a protected API.
+
+This is our next goal.
+
+We'll create a test for an authenticated user's profile endpoint (GET /api/auth/me). This will help us verify that:
+1. A valid JWT allows access.
+2. An invalid or missing JWT is rejected.
+3. The server identifies the correct user from the token.
+First, write the test.
+
+Add this at the bottom of tests/test_auth.py:
+def test_access_profile_with_valid_token():
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Shruthi",
+            "email": "shruthi@example.com",
+            "password": "Test@123"
+        }
+    )
+
+    login_response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "shruthi@example.com",
+            "password": "Test@123"
+        }
+    )
+
+    token = login_response.json()["access_token"]
+
+    response = client.get(
+        "/api/auth/me",
+        headers={"Authorization": f"Bearer {token}"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["email"] == "shruthi@example.com"
+Save the file and run:
+pytest -v
+Expected: the new test fails with 404 because we haven't created the profile endpoint yet. That's intentional.
+
+Share the result before we implement JWT verification. We'll continue with the same Red → Green → Refactor process.
+____________________________________________ test_access_profile_with_valid_token __________________________________________________
+
+    def test_access_profile_with_valid_token():
+        client.post(
+            "/api/auth/register",
+            json={
+                "name": "Shruthi",
+                "email": "shruthi@example.com",
+                "password": "Test@123"
+            }
+        )
+    
+        login_response = client.post(
+            "/api/auth/login",
+            json={
+                "email": "shruthi@example.com",
+                "password": "Test@123"
+            }
+        )
+    
+        token = login_response.json()["access_token"]
+    
+        response = client.get(
+            "/api/auth/me",
+            headers={"Authorization": f"Bearer {token}"}
+        )
+    
+>       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests\test_auth.py:149: AssertionError
+============================================================ warnings summary ============================================================
+venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\shrut\incubyte-event-booking\backend\venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using httpxwith starlette.testclient is deprecated; install httpx2 instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================================================== short test summary info =========================================================
+FAILED tests/test_auth.py::test_access_profile_with_valid_token - assert 404 == 200
+================================================= 1 failed
+Perfect! This is our expected Red stage again.
+
+The login API generates a JWT, but /api/auth/me doesn't exist yet. Now we'll implement token verification.
+Step 18: Create JWT authentication
+We'll create a separate file for authentication logic. This keeps our code organized.
+
+First, create a new file:
+
+In PowerShell, run:
+New-Item -ItemType File -Force app\services\auth.py
+Open app/services/auth.py and paste:
+from fastapi import Depends, HTTPExceptionfrom fastapi.security import OAuth2PasswordBearerfrom jose import jwt, JWTErrorfrom sqlalchemy.orm import Sessionfrom app.database import SessionLocalfrom app.models import Userfrom app.services import SECRET_KEY, ALGORITHMoauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")def get_current_user(    token: str = Depends(oauth2_scheme),    db: Session = Depends(lambda: next(get_db()))):    try:        payload = jwt.decode(            token,            SECRET_KEY,            algorithms=[ALGORITHM]        )        user_id = payload.get("sub")        if user_id is None:            raise HTTPException(                status_code=401,                detail="Invalid token"            )    except JWTError:        raise HTTPException(            status_code=401,            detail="Invalid token"
+What are we doing here?
+- OAuth2PasswordBearer: extracts the bearer token from the request header.
+- jwt.decode(): verifies the token's signature and expiry.
+- payload.get("sub"): gets the user ID stored inside the token.
+- Database lookup: finds the user associated with that ID.
+- get_current_user: returns the authenticated user.
+Important: This is a first implementation, but let's make one small improvement before testing: we'll replace the Depends(lambda: next(get_db())) database dependency with a direct Depends(get_db) reference in the next step. The current lambda can leave database sessions open.
+
+For now, just create the file and paste the code. I'll guide you through correcting that dependency before connecting the endpoint.
+done
+Good! Now let's correct one small part before connecting the authentication logic to our API.
+
+The database dependency should be passed directly using FastAPI's Depends(). This ensures database sessions are closed properly after each request.
+Step 19: Correct app/services/auth.py
+Replace the entire contents of app/services/auth.py with this version:
+from fastapi import Depends, HTTPExceptionfrom fastapi.security import OAuth2PasswordBearerfrom jose import jwt, JWTErrorfrom sqlalchemy.orm import Sessionfrom app.database import SessionLocalfrom app.models import Userfrom app.services import SECRET_KEY, ALGORITHMoauth2_scheme = OAuth2PasswordBearer(    tokenUrl="/api/auth/login")def get_db():    db = SessionLocal()    try:        yield db    finally:        db.close()def get_current_user(    token: str = Depends(oauth2_scheme),    db: Session = Depends(get_db)):    try:        payload = jwt.decode(            token,            SECRET_KEY,            algorithms=[ALGORITHM]        )        user_id = payload.get("sub")
+Understand the important part
+db: Session = Depends(get_db)
+This tells FastAPI to provide a database session automatically.
+
+And:
+payload = jwt.decode(    token,    SECRET_KEY,    algorithms=[ALGORITHM])
+This verifies the JWT signature and checks its expiry.
+Step 20: Connect the profile endpoint
+Open app/routes/__init__.py.
+
+Add this import:
+from app.services.auth import get_current_user
+Then add this endpoint below your login endpoint:
+@router.get("/api/auth/me")def get_my_profile(current_user: User = Depends(get_current_user)):    return {        "id": current_user.id,        "name": current_user.name,        "email": current_user.email,        "role": current_user.role    }
+Also add User to your imports:
+from app.models import User
+Your task: Make these changes and save both files. Don't run the tests yet. Tell me when you're done, and we'll verify the endpoint.
+done
+Great! We've now connected JWT verification to the profile endpoint.
+Step 21: Run all authentication tests
+In your PowerShell terminal, run:
+pytest -v
+We expect:
+- 5 existing authentication tests to pass.
+- test_access_profile_with_valid_token to pass.
+Expected: 6 passed
+If you get an error, share the complete output. Don't modify anything on your own yet.
+
+Once this passes, we'll add tests for missing and invalid JWT tokens, then move towards event management.
+done
+Great! Just to confirm, did all 6 tests pass, or did you encounter an error?
+
+Please share the last few lines of your pytest -v output.
+
+I want to verify the result before we move to the next feature: rejecting requests with missing or invalid JWT tokens.
+tests/test_auth.py::test_user_registration PASSED                                                                                   [ 16%]
+tests/test_auth.py::test_duplicate_email_registration PASSED                                                                        [ 33%]
+tests/test_auth.py::test_registration_with_invalid_email PASSED                                                                     [ 50%]
+tests/test_auth.py::test_user_login PASSED                                                                                          [ 66%]
+tests/test_auth.py::test_login_with_wrong_password PASSED                                                                           [ 83%]
+tests/test_auth.py::test_access_profile_with_valid_token PASSED                                                                     [100%]
+
+============================================================ warnings summary ============================================================
+venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\shrut\incubyte-event-booking\backend\venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using httpxwith starlette.testclient is deprecated; install httpx2 instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+====================================================== 6 passed,
+Excellent! 🎉 All 6 authentication tests are passing.
+6 / 6 tests passed
+You've now implemented:
+- User registration and validation.
+- Duplicate email prevention.
+- Secure password hashing.
+- Login with JWT generation.
+- Password verification.
+- Protected profile endpoint.
+- JWT token verification.
+This is a solid start to your backend.
+Step 22: Test missing JWT token
+We must ensure that users cannot access their profile without logging in.
+
+Add this test at the bottom of tests/test_auth.py:
+def test_access_profile_without_token():    response = client.get("/api/auth/me")    assert response.status_code == 401
+Why should it return 401?
+401 Unauthorized means the request doesn't contain valid authentication credentials.
+
+Our OAuth2PasswordBearer dependency should automatically reject requests without a bearer token.
+
+Run:
+pytest -v
+Expected: 7 passed.
+
+After this, we'll test invalid tokens and then move to the Event Management module.
+
+One important note: before submission, we'll also improve test isolation, move the JWT secret into environment configuration, and document AI usage and prompts as required by the assessment.
+7 passed
+Excellent! 🎉 Your authentication module now has 7 passing tests.
+7 / 7 tests passed
+Step 23: Test an invalid JWT token
+We've tested:
+- Valid token → profile access granted.
+- Missing token → access denied.
+Now let's test a fake token.
+
+Add this test at the bottom of tests/test_auth.py:
+def test_access_profile_with_invalid_token():    response = client.get(        "/api/auth/me",        headers={            "Authorization": "Bearer invalid.fake.token"        }    )    assert response.status_code == 401    assert response.json()["detail"] == "Invalid token"
+What does this test verify?
+Someone might manually create a fake token and try to access another user's profile.
+
+Our server must verify the token signature and reject it if it isn't valid.
+
+Run:
+pytest -v
+Expected: 8 passed.
+
+Once this works, we'll move to the next major module: Event Management (Admin creates, updates, deletes and views events).
+passed
+Fantastic! 🎉 All 8 authentication tests are passing.
+8 / 8 tests passed
+You've completed the first major module: User Authentication.
+Next: Event Management
+According to the assessment, admins must be able to create, update and delete events. Users should be able to view upcoming events and search for events.
+
+We'll build this module using the same TDD approach.
+Step 24: Create the Event model
+First, create a new file:
+New-Item -ItemType File -Force app\models\event.py
+Open app/models/event.py and paste:
+from sqlalchemy import Column, Integer, String, Float, DateTimefrom app.database import Baseclass Event(Base):    __tablename__ = "events"    id = Column(Integer, primary_key=True, index=True)    event_code = Column(String(50), unique=True, nullable=False)    name = Column(String(150), nullable=False)    venue = Column(String(200), nullable=False)    category = Column(String(100), nullable=False)    date_time = Column(DateTime, nullable=False)    ticket_price = Column(Float, nullable=False)    seats_available = Column(Integer, nullable=False)
+Understand the fields
+Field	Purpose
+id	Unique event database ID
+event_code	Unique code for each event
+name	Event name
+venue	Event location
+category	Music, sports, workshop, etc.
+date_time	Event date and time
+ticket_price	Price per ticket
+seats_available	Remaining tickets
+Important: We are using Float for the initial implementation. Before final submission, we'll consider using a precise decimal type for currency to avoid rounding errors.
+
+Also, after creating this model, we'll need to register it before calling Base.metadata.create_all() so SQLite creates the events table.
+
+For now, just create the file, paste the code and save it.
+
+Tell me when you're done.
+done
+Great! Your Event model is ready.
+
+Before writing the event API, we need to make sure SQLAlchemy knows about this new model so it can create the events table.
+Step 25: Register the Event model
+Open app/models/__init__.py.
+
+Currently, it contains your User model. Add this import at the bottom:
+from app.models.event import Event
+Keep your existing User model code unchanged.
+
+Your file should now contain both the User class and the Event import.
+Why is this necessary?
+In app/main.py, we use:
+Base.metadata.create_all(bind=engine)
+SQLAlchemy creates tables for models it knows about. Importing Event registers the model with SQLAlchemy's metadata.
+
+Your task: Add the import, save the file, and tell me when you're done.
+
+Next, we'll write our first Event Management test: creating an event as an admin.
+done
+Worked for 12s
+Perfect! Your Event model is now registered.
+
+Let's follow TDD again: write the event creation test before implementing the API.
+Step 26: Create the event test file
+In PowerShell, run:
+New-Item -ItemType File -Force tests\test_events.py
+Open tests/test_events.py and paste this code:
+from datetime import datetime, timedelta, timezoneimport pytestfrom fastapi.testclient import TestClientfrom app.main import appfrom app.database import SessionLocalfrom app.models import User, Eventclient = TestClient(app)@pytest.fixturedef admin_token():    email = "admin@example.com"    event_code = "TEST-EVENT-001"    db = SessionLocal()    db.query(Event).filter(        Event.event_code == event_code    ).delete()    db.query(User).filter(        User.email == email    ).delete()    db.commit()    db.close()    # Register a user    client.post(        "/api/auth/register",        json={            "name": "Admin",            "email": email,            "password": "Admin@123"        }    )    # Change the user's role to admin for this test    db = SessionLocal()    admin = db.query(User).filter(User.email == email).first()    admin.role = "admin"    db.commit()    db.close()    # Log in as admin    response = client.post(        "/api/auth/login",        json={            "email": email,            "password": "Admin@123"        }    )    yield response.json()["access_token"]    # Clean up after the test    db = SessionLocal()    db.query(Event).filter(        Event.event_code == event_code
+Understand what we're testing
+1. Create a temporary admin account.
+2. Change its role from user to admin directly in the test database.
+3. Log in and obtain a JWT.
+4. Send a POST request to create an event.
+5. Verify that the event is successfully created.
+The admin role is changed directly in the test setup so we don't need a public admin-registration endpoint.
+Run the test
+pytest tests/test_events.py -v
+Expected: 404
+That's intentional. We haven't implemented the event creation endpoint yet.
+
+Share the output with me. Then we'll create the event schema and API service.
+404
+Perfect! That's the expected Red stage for event creation.
+
+The /api/events endpoint doesn't exist yet, so FastAPI returns 404.
+Step 27: Create the Event schema
+Now we'll define the information required to create an event.
+
+Open app/schemas/__init__.py and add these imports at the top:
+from datetime import datetimefrom pydantic import Field
+You already import BaseModel, so don't duplicate that import.
+
+Now add this class below your existing UserLogin class:
+class EventCreate(BaseModel):    event_code: str = Field(min_length=3, max_length=50)    name: str = Field(min_length=2, max_length=150)    venue: str = Field(min_length=2, max_length=200)    category: str = Field(min_length=2, max_length=100)    date_time: datetime    ticket_price: float = Field(gt=0)    seats_available: int = Field(ge=1)
+Understand the validation
+Field	Validation
+Event code	3–50 characters
+Name	2–150 characters
+Venue	2–200 characters
+Category	2–100 characters
+Date/time	Valid datetime
+Ticket price	Greater than zero
+Available seats	At least one
+For example, an event cannot have a negative ticket price or zero available seats.
+
+Your task: Add the schema and save the file.
+
+Tell me when it's done. Next, we'll implement the event creation service, including the rule that past events cannot be created.
+done
+Great! Your Event schema is ready.
+Step 28: Implement the event creation service
+Now we'll write the business logic for creating events.
+
+Open app/services/__init__.py.
+
+Add these imports at the top:
+from datetime import datetime, timezonefrom app.models import Eventfrom app.schemas import EventCreate
+Then add this function below your existing login_user() function:
+def create_event(event_data: EventCreate, db: Session):    # Check whether the event code already exists    existing_event = db.query(Event).filter(        Event.event_code == event_data.event_code    ).first()    if existing_event:        return None    # Reject events scheduled in the past    event_date = event_data.date_time    if event_date.tzinfo is None:        event_date = event_date.replace(tzinfo=timezone.utc)    if event_date <= datetime.now(timezone.utc):        return False    # Create the event    new_event = Event(        event_code=event_data.event_code,        name=event_data.name,        venue=event_data.venue,        category=event_data.category,        date_time=event_data.date_time,        ticket_price=event_data.ticket_price,        seats_available=event_data.seats_available    )    db.add(new_event)    db.commit()    db.refresh(new_event)    return new_event
+Understand the business rules
+This function checks two important conditions:
+1. Unique event code: We don't allow two events with the same event code.
+2. Future date: We don't allow an event to be created if its scheduled date is in the past.
+Then it saves the event in SQLite.
+One important detail
+We are temporarily using:
+- None when the event code already exists.
+- False when the event date is in the past.
+- The event object when creation succeeds.
+We'll map these results to proper HTTP status codes in the API route.
+
+Step 1: Add the search function
+Open app/services/__init__.py and add the following code below get_upcoming_events().
+def search_events(    db: Session,    name=None,    venue=None,    category=None,    start_date=None,    end_date=None,    min_price=None,    max_price=None):    query = db.query(Event)    if name:        query = query.filter(Event.name.ilike(f"%{name}%"))    if venue:        query = query.filter(Event.venue.ilike(f"%{venue}%"))    if category:        query = query.filter(Event.category.ilike(f"%{category}%"))    if start_date:        query = query.filter(Event.date_time >= start_date)    if end_date:        query = query.filter(Event.date_time <= end_date)    if min_price is not None:        query = query.filter(Event.ticket_price >= min_price)    if max_price is not None:        query = query.filter(Event.ticket_price <= max_price)    return query.order_by(Event.date_time.asc()).all()
+What this function does:
+- ilike() searches text without case sensitivity.
+- >= and <= apply date and price ranges.
+- Every filter is optional.
+- Multiple filters can be combined.
+- Results are ordered by event date.
+For example, a user could search for events in Bengaluru by category and maximum ticket price.
+
+Your task: Add this function and save the file.
+
+Tell me when it's done. Then we'll connect it to the FastAPI route and test it.
+done
+Perfect! Now let's connect the search function to the API.
+Step 2: Add the Event Search route
+Open backend/app/routes/__init__.py.
+
+First, check whether search_events is included in the service imports. If not, add it.
+
+For example:
+from app.services import search_events
+Then add this route at the bottom of the file:
+
+from datetime import datetime
+from typing import Optional
+
+@router.get("/api/events/search")
+def search_events_route(
+    name: Optional[str] = None,
+    venue: Optional[str] = None,
+    category: Optional[str] = None,
+    start_date: Optional[datetime] = None,
+    end_date: Optional[datetime] = None,
+    min_price: Optional[float] = None,
+    max_price: Optional[float] = None,
+    db: Session = Depends(get_db)
+):
+    events = search_events(
+        db=db,
+        name=name,
+        venue=venue,
+        category=category,
+        start_date=start_date,
+        end_date=end_date,
+        min_price=min_price,
+        max_price=max_price
+    )
+
+    return [
+        {
+            "id": event.id,
+            "event_code": event.event_code,
+            "name": event.name,
+            "venue": event.venue,
+            "category": event.category,
+            "date_time": event.date_time,
+            "ticket_price": event.ticket_price,
+            "seats_available": event.seats_available
+        }
+        for event in events
+    ]
+Important: If datetime is already imported in your routes file, don't import it again. Also, add search_events to your existing service import rather than duplicating imports.
+
+Once added, save the file and share your result or any error. We'll test it using Swagger at /docs.
+done
+Excellent! Now let's test whether the Event Search API works correctly.
+Step 3: Test using Swagger UI
+1. Start your FastAPI server
+
+In the backend terminal, run:
+uvicorn app.main:app --reload
+2. Open Swagger UI
+
+Visit: http://127.0.0.1:8000/docs
+
+3. Find the endpoint
+
+Look for:
+
+GET /api/events/search
+
+Click Try it out.
+
+4. Test these cases
+Test	Parameter	Example
+Search by name	name	Music
+Search by venue	venue	Bangalore
+Search by category	category	Concert
+Minimum price	min_price	100
+Maximum price	max_price	1000
+Combined search	category, max_price	Concert, 1000
+You can leave other parameters empty.
+
+Expected result
+ HTTP 200 with a list of matching events. If nothing matches, an empty list [] is also a valid response.
+
+Tell me what happens when you test it. If you get an error, share the error message or screenshot.
+Will watch for changes in these directories: ['C:\\Users\\shrut\\incubyte-event-booking']
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [17100] using WatchFiles
+Process SpawnProcess-1:
+Traceback (most recent call last):
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\Users\shrut\incubyte-event-booking\backend\venv\Lib\site-packages\uvicorn\_subprocess.py", line 80, in subprocess_started
+    target(sockets=sockets)
+  File "C:\Users\shrut\incubyte-event-booking\backend\venv\Lib\site-packages\uvicorn\server.py", line 86, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\shrut\incubyte-event-booking\backend\venv\Lib\site-packages\uvicorn\_compat.py", line 30, in asyncio_run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\asyncio\base_events.py", line 654, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\shrut\incubyte-event-booking\backend\venv\Lib\site-packages\uvicorn\server.py", line 90, in serve
+    await self._serve(sockets)
+  File "C:\Users\shrut\incubyte-event-booking\backend\venv\Lib\site-packages\uvicorn\server.py", line 97, in _serve
+    config.load()
+  File "C:\Users\shrut\incubyte-event-booking\backend\venv\Lib\site-packages\uvicorn\config.py", line 512, in load
+    self.loaded_app = self.load_app()
+                      ^^^^^^^^^^^^^^^
+  File "C:\Users\shrut\incubyte-event-booking\backend\venv\Lib\site-packages\uvicorn\config.py", line 435, in load_app
+    return import_from_string(self.app)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\shrut\incubyte-event-booking\backend\venv\Lib\site-packages\uvicorn\importer.py", line 22, in import_from_string
+    raise exc from None
+  File "C:\Users\shrut\incubyte-event-booking\backend\venv\Lib\site-packages\uvicorn\importer.py", line 19, in import_from_string
+    module = importlib.import_module(module_str)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\importlib\__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1126, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1140, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'app'
+The error is clear: Python cannot find the app package.
+
+Your terminal shows Uvicorn watching this directory:
+C:\Users\shrut\incubyte-event-booking
+But your app folder is inside the backend directory.
+Step 1: Stop the server
+Press CTRL + C in the terminal.
+Step 2: Move into the backend folder
+Run this PowerShell command:
+cd C:\Users\shrut\incubyte-event-booking\backend
+Your terminal should now show:
+(venv) PS C:\Users\shrut\incubyte-event-booking\backend>
+Step 3: Start the server again
+uvicorn app.main:app --reload
+Expected result
+Uvicorn running on http://127.0.0.1:8000
+Application startup complete.
+Then open Swagger UI.
+
+Try these steps and tell me whether the server starts successfully.
+Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [20500] using WatchFiles
+INFO:     Started server process [10800]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:49622 - "GET / HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:49622 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60513 - "GET / HTTP/1.1" 404 Not Found
+Perfect! Server running successfully
+
+
+Your log confirms:
+Application startup complete.
+The 404 Not Found messages for / and /favicon.ico are normal because we haven't created a homepage or favicon. They are not application errors.
+Now test the Event Search API
+1. Open http://127.0.0.1:8000/docs.
+2. Find GET /api/events/search.
+3. Click Try it out.
+4. Enter Concert in the category field.
+5. Click Execute.
+You should receive HTTP 200 and either matching events or an empty list.
+
+Tell me the response code and result. We'll then add automated tests for event search.
+GET
+
+/api/events
+
+List Upcoming Events
+Parameters
+Cancel
+
+No parameters
+
+ExecuteClear
+Responses
+Curl
+curl -X 'GET' \
+  'http://127.0.0.1:8000/api/events' \
+  -H 'accept: */*'
+Request URL
+http://127.0.0.1:8000/api/events
+Server response
+Code	Details
+200	
+Response body
+Download
+[
+  {
+    "id": 1,
+    "event_code": "UPCOMING-001",
+    "name": "Java Workshop",
+    "venue": "Bangalore",
+    "category": "Technology",
+    "date_time": "2026-12-20T19:16:51.302188",
+    "ticket_price": 300,
+    "seats_available": 50
+  }
+]
+Response headers
+ content-length: 188  content-type: application/json  date: Fri,11 Dec 2026 07:28:00 GMT  server: uvicorn 
+Excellent! Your List Upcoming Events API is working correctly. HTTP 200
+
+
+Your response confirms that:
+- The database is returning saved events.
+- The upcoming event filter is working.
+- Events are returned in JSON format.
+- Event details are being retrieved correctly.
+Your Java Workshop event is appearing in the response.
+One more test
+You tested GET /api/events, which lists all upcoming events.
+
+Now we need to test the new search endpoint separately:
+1. In Swagger, find GET /api/events/search.
+2. Click Try it out.
+3. Enter Technology in the category field.
+4. Click Execute.
+Expected: HTTP 200, with the Java Workshop event in the response.
+
+Let's verify this before moving on to automated tests.
+done
+Great! Now let's confirm the search API response.
+
+What status code did you get for GET /api/events/search?
+- 200 with Java Workshop returned?
+- 200 with an empty list?
+- Any error?
+Once confirmed, we'll write automated tests for event search before moving to the next feature, following the assessment's TDD requirement.
+- 200 with Java Workshop returned?
+Perfect! Event Search API working
+
+
+Your Event Search API successfully returned Java Workshop with HTTP 200.
+Next: Automated tests (TDD)
+We'll add tests for:
+1. Search by event name.
+2. Search by venue.
+3. Search by category.
+4. Search by minimum and maximum price.
+5. Search with no matching results.
+Before writing the tests, please share your current tests/test_events.py file. I'll help you add these without disturbing your four existing passing tests.
+from datetime import datetime, timedelta, timezone
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.database import SessionLocal
+from app.models import User, Event
+
+client = TestClient(app)
+
+
+@pytest.fixture
+def admin_token():
+    email = "admin@example.com"
+    event_code = "TEST-EVENT-001"
+
+    db = SessionLocal()
+
+    db.query(Event).filter(
+    Event.event_code.in_([
+        "TEST-EVENT-001",
+        "UPCOMING-001"
+    ])
+).delete()
+    
+    db.query(User).filter(
+        User.email == email
+    ).delete()
+
+    db.commit()
+    db.close()
+
+    # Register a user
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Admin",
+            "email": email,
+            "password": "Admin@123"
+        }
+    )
+
+    # Change the user's role to admin for this test
+    db = SessionLocal()
+    admin = db.query(User).filter(User.email == email).first()
+    admin.role = "admin"
+    db.commit()
+    db.close()
+
+    # Log in as admin
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": email,
+            "password": "Admin@123"
+        }
+    )
+
+    yield response.json()["access_token"]
+
+    # Clean up after the test
+    db = SessionLocal()
+    db.query(Event).filter(
+        Event.event_code == event_code
+    ).delete()
+    db.query(User).filter(
+        User.email == email
+    ).delete()
+    db.commit()
+    db.close()
+
+
+def test_admin_can_create_event(admin_token):
+    event_date = datetime.now(timezone.utc) + timedelta(days=10)
+
+    response = client.post(
+        "/api/events",
+        headers={
+            "Authorization": f"Bearer {admin_token}"
+        },
+        json={
+            "event_code": "TEST-EVENT-001",
+            "name": "Python Developer Workshop",
+            "venue": "Bangalore",
+            "category": "Technology",
+            "date_time": event_date.isoformat(),
+            "ticket_price": 500.0,
+            "seats_available": 100
+        }
+    )
+
+    assert response.status_code == 201
+    assert response.json()["event_code"] == "TEST-EVENT-001"
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from app.services.auth import get_current_user
+from app.database import SessionLocal
+from app.schemas import UserRegister, UserLogin, EventCreate
+from app.services import register_user, login_user, create_event
+from app.models import User, Event
+router = APIRouter()
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+@router.post("/api/auth/register", status_code=201)
+def register(user_data: UserRegister, db: Session = Depends(get_db)):
+    new_user = register_user(user_data, db)
+
+    if new_user is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Email already registered"
+        )
+
+    return {
+        "message": "User registered successfully",
+        "email": new_user.email
+    }
+@router.post("/api/auth/login")
+def login(user_data: UserLogin, db: Session = Depends(get_db)):
+    access_token = login_user(user_data, db)
+
+    if access_token is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password"
+        )
+
+    return {
+        "access_token": access_token,
+        "token_type": "bearer"
+    }
+@router.get("/api/auth/me")
+def get_my_profile(current_user: User = Depends(get_current_user)):
+    return {
+        "id": current_user.id,
+        "name": current_user.name,
+        "email": current_user.email,
+        "role": current_user.role
+    }
+
+
+@router.post("/api/events", status_code=201)
+def create_new_event(
+    event_data: EventCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    # Only admins can create events
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Only admins can create events"
+        )
+
+    new_event = create_event(event_data, db)
+
+    if new_event is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Event code already exists"
+        )
+
+    if new_event is False:
+        raise HTTPException(
+            status_code=400,
+            detail="Event date must be in the future"
+        )
+
+    return {
+        "message": "Event created successfully",
+        "id": new_event.id,
+        "event_code": new_event.event_code,
+        "name": new_event.name,
+        "venue": new_event.venue,
+        "category": new_event.category,
+        "date_time": new_event.date_time,
+        "ticket_price": new_event.ticket_price,
+        "seats_available": new_event.seats_available
+    }
+
+def test_admin_cannot_create_duplicate_event_code(admin_token):
+    event_date = datetime.now(timezone.utc) + timedelta(days=10)
+
+    event_data = {
+        "event_code": "TEST-EVENT-001",
+        "name": "Python Developer Workshop",
+        "venue": "Bangalore",
+        "category": "Technology",
+        "date_time": event_date.isoformat(),
+        "ticket_price": 500.0,
+        "seats_available": 100
+    }
+
+    headers = {
+        "Authorization": f"Bearer {admin_token}"
+    }
+
+    first_response = client.post(
+        "/api/events",
+        headers=headers,
+        json=event_data
+    )
+
+    second_response = client.post(
+        "/api/events",
+        headers=headers,
+        json=event_data
+    )
+
+    assert first_response.status_code == 201
+    assert second_response.status_code == 400
+    assert second_response.json()["detail"] == "Event code already exists"
+
+def test_admin_cannot_create_past_event(admin_token):
+    event_date = datetime.now(timezone.utc) - timedelta(days=1)
+
+    response = client.post(
+        "/api/events",
+        headers={
+            "Authorization": f"Bearer {admin_token}"
+        },
+        json={
+            "event_code": "PAST-EVENT-001",
+            "name": "Old Python Workshop",
+            "venue": "Bangalore",
+            "category": "Technology",
+            "date_time": event_date.isoformat(),
+            "ticket_price": 500.0,
+            "seats_available": 100
+        }
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Event date must be in the future"
+
+def test_user_can_view_upcoming_events(admin_token):
+    event_date = datetime.now(timezone.utc) + timedelta(days=10)
+
+    response = client.post(
+        "/api/events",
+        headers={
+            "Authorization": f"Bearer {admin_token}"
+        },
+        json={
+            "event_code": "UPCOMING-001",
+            "name": "Java Workshop",
+            "venue": "Bangalore",
+            "category": "Technology",
+            "date_time": event_date.isoformat(),
+            "ticket_price": 300.0,
+            "seats_available": 50
+        }
+    )
+
+    assert response.status_code == 201
+
+    events_response = client.get("/api/events")
+
+    assert events_response.status_code == 200
+    assert any(
+        event["event_code"] == "UPCOMING-001"
+        for event in events_response.json()
+    )
+Thanks for sharing the code. I noticed something important before we add more tests.
+
+It looks like two different files have been pasted together:
+1. tests/test_events.py – contains your Pytest test cases.
+2. app/routes/__init__.py – contains your FastAPI routes.
+They must remain separate. Otherwise, your test file may contain application code that doesn't belong there.
+Step 1: Check your files
+Your tests/test_events.py should contain:
+- Imports for datetime, pytest, TestClient, database and models.
+- The admin_token fixture.
+- Your four existing event tests.
+Your app/routes/__init__.py should contain:
+- FastAPI imports.
+- router and get_db().
+- Registration and login routes.
+- Event creation, upcoming-events and search routes.
+One question: Did you actually paste the route code inside tests/test_events.py, or did you just combine both files when sharing them here?
+
+Let's confirm this before changing anything. I don't want to disturb your four passing tests.
+i only pasted the tests/test_events.py code
+Understood! No problem. We'll treat the route code as a separate file and won't change it.
+
+Your tests/test_events.py currently has four existing event tests. Let's add search tests without disturbing them.
+Step 1: Add a reusable test event
+At the bottom of tests/test_events.py, add this test first:
+def test_user_can_search_events_by_category(admin_token):    event_date = datetime.now(timezone.utc) + timedelta(days=15)    response = client.post(        "/api/events",        headers={            "Authorization": f"Bearer {admin_token}"        },        json={            "event_code": "SEARCH-001",            "name": "Python Workshop",            "venue": "Bangalore",            "category": "Technology",            "date_time": event_date.isoformat(),            "ticket_price": 500.0,            "seats_available": 100        }    )    assert response.status_code == 201    search_response = client.get(        "/api/events/search",        params={"category": "Technology"}    )    assert search_response.status_code == 200    assert any(        event["event_code"] == "SEARCH-001"        for event in search_response.json()    )
+This test:
+1. Creates a test event.
+2. Searches for events in the Technology category.
+3. Checks that our event appears in the search results.
+Note: Your existing fixture doesn't currently clean up SEARCH-001. We'll address test cleanup after confirming this test works.
+
+Save the file and run:
+pytest tests/test_events.py -v
+Tell me the result.
+5 test cases passed
+Excellent! 5 tests passed
+
+
+Your new category-search test is working, and the four previous tests are still passing.
+Step 2: Test searching by event name
+Add this test at the bottom of tests/test_events.py:
+def test_user_can_search_events_by_name(admin_token):    event_date = datetime.now(timezone.utc) + timedelta(days=20)    response = client.post(        "/api/events",        headers={            "Authorization": f"Bearer {admin_token}"        },        json={            "event_code": "SEARCH-002",            "name": "Java Backend Workshop",            "venue": "Bangalore",            "category": "Technology",            "date_time": event_date.isoformat(),            "ticket_price": 400.0,            "seats_available": 80        }    )    assert response.status_code == 201    search_response = client.get(        "/api/events/search",        params={"name": "Java Backend"}    )    assert search_response.status_code == 200    assert any(        event["event_code"] == "SEARCH-002"        for event in search_response.json()    )
+Run:
+pytest tests/test_events.py -v
+Expected: 6 tests passed.
+
+Tell me once it passes. We'll continue with venue and price-range tests.
+(venv) PS C:\Users\shrut\incubyte-event-booking\backend> pytest tests/test_events.py -v
+========================================================= test session starts ==========================================================
+platform win32 -- Python 3.11.9, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\shrut\incubyte-event-booking\backend\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\shrut\incubyte-event-booking\backend
+plugins: anyio-4.16.0
+collected 6 items                                                                                                                       
+
+tests/test_events.py::test_admin_can_create_event PASSED                                                                          [ 16%]
+tests/test_events.py::test_admin_cannot_create_duplicate_event_code PASSED                                                        [ 33%]
+tests/test_events.py::test_admin_cannot_create_past_event PASSED                                                                  [ 50%]
+tests/test_events.py::test_user_can_view_upcoming_events PASSED                                                                   [ 66%]
+tests/test_events.py::test_user_can_search_events_by_category FAILED                                                              [ 83%]
+tests/test_events.py::test_user_can_search_events_by_name PASSED                                                                  [100%]
+
+=============================================================== FAILURES ===============================================================
+_______________________________________________ test_user_can_search_events_by_category ________________________________________________
+
+admin_token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNzk2OTc2MjkxfQ.DEEJhI0VmCzQXf30ugGuw8Wco9gmPGRhhLr770LpupE'
+
+    def test_user_can_search_events_by_category(admin_token):
+        event_date = datetime.now(timezone.utc) + timedelta(days=15)
+    
+        response = client.post(
+            "/api/events",
+            headers={
+                "Authorization": f"Bearer {admin_token}"
+            },
+            json={
+                "event_code": "SEARCH-001",
+                "name": "Python Workshop",
+                "venue": "Bangalore",
+                "category": "Technology",
+                "date_time": event_date.isoformat(),
+                "ticket_price": 500.0,
+                "seats_available": 100
+            }
+        )
+    
+>       assert response.status_code == 201
+E       assert 400 == 201
+E        +  where 400 = <Response [400 Bad Request]>.status_code
+
+tests\test_events.py:295: AssertionError
+=========================================================== warnings summary ===========================================================
+venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\shrut\incubyte-event-booking\backend\venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================================================= short test summary info ========================================================
+FAILED tests/test_events.py::test_user_can_search_events_by_category - assert 400 == 201
+=============================================== 1 failed,
+I found the issue. Your search code is not necessarily failing.
+
+The problem is that SEARCH-001 already exists in your SQLite database from the previous test run. Your admin_token fixture cleans up TEST-EVENT-001 and UPCOMING-001, but it doesn't clean up the search test events.
+
+That's why the API returns 400 instead of 201 when trying to create the same event again.
+Step 1: Update the cleanup fixture
+In tests/test_events.py, find this section inside admin_token:
+db.query(Event).filter(    Event.event_code.in_([        "TEST-EVENT-001",        "UPCOMING-001"    ])).delete()
+Replace it with:
+db.query(Event).filter(    Event.event_code.in_([        "TEST-EVENT-001",        "UPCOMING-001",        "SEARCH-001",        "SEARCH-002"    ])).delete()
+Step 2: Update the cleanup after tests
+At the bottom of the same fixture, find:
+db.query(Event).filter(    Event.event_code == event_code).delete()
+Replace it with:
+db.query(Event).filter(    Event.event_code.in_([        "TEST-EVENT-001",        "UPCOMING-001",        "SEARCH-001",        "SEARCH-002"    ])).delete()
+This ensures test events are removed both before and after each test.
+Step 3: Run the tests again
+pytest tests/test_events.py -v
+Expected: 6 tests passed.
+
+Let me know the result. We'll keep making the tests reliable and repeatable, which is important for the TDD assessment.
+from datetime import datetime, timedelta, timezone
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.database import SessionLocal
+from app.models import User, Event
+
+client = TestClient(app)
+
+
+@pytest.fixture
+def admin_token():
+    email = "admin@example.com"
+    event_code = "TEST-EVENT-001"
+
+    db = SessionLocal()
+
+   db.query(Event).filter(
+    Event.event_code.in_([
+        "TEST-EVENT-001",
+        "UPCOMING-001",
+        "SEARCH-001",
+        "SEARCH-002"
+    ])
+).delete()
+    
+    db.query(User).filter(
+        User.email == email
+    ).delete()
+
+    db.commit()
+    db.close()
+
+    # Register a user
+    client.post(
+        "/api/auth/register",
+        json={
+            "name": "Admin",
+            "email": email,
+            "password": "Admin@123"
+        }
+    )
+
+    # Change the user's role to admin for this test
+    db = SessionLocal()
+    admin = db.query(User).filter(User.email == email).first()
+    admin.role = "admin"
+    db.commit()
+    db.close()
+
+    # Log in as admin
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": email,
+            "password": "Admin@123"
+        }
+    )
+
+    yield response.json()["access_token"]
+
+    # Clean up after the test
+    db = SessionLocal()
+    db.query(Event).filter(
+        Event.event_code == event_code
+    ).delete()
+    db.query(User).filter(
+        User.email == email
+    ).delete()
+    db.commit()
+    db.close()
+
+
+def test_admin_can_create_event(admin_token):
+    event_date = datetime.now(timezone.utc) + timedelta(days=10)
+
+    response = client.post(
+        "/api/events",
+        headers={
+            "Authorization": f"Bearer {admin_token}"
+        },
+        json={
+            "event_code": "TEST-EVENT-001",
+            "name": "Python Developer Workshop",
+            "venue": "Bangalore",
+            "category": "Technology",
+            "date_time": event_date.isoformat(),
+            "ticket_price": 500.0,
+            "seats_available": 100
+        }
+    )
+
+    assert response.status_code == 201
+    assert response.json()["event_code"] == "TEST-EVENT-001"
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from app.services.auth import get_current_user
+from app.database import SessionLocal
+from app.schemas import UserRegister, UserLogin, EventCreate
+from app.services import register_user, login_user, create_event
+from app.models import User, Event
+router = APIRouter()
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+@router.post("/api/auth/register", status_code=201)
+def register(user_data: UserRegister, db: Session = Depends(get_db)):
+    new_user = register_user(user_data, db)
+
+    if new_user is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Email already registered"
+        )
+
+    return {
+        "message": "User registered successfully",
+        "email": new_user.email
+    }
+@router.post("/api/auth/login")
+def login(user_data: UserLogin, db: Session = Depends(get_db)):
+    access_token = login_user(user_data, db)
+
+    if access_token is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password"
+        )
+
+    return {
+        "access_token": access_token,
+        "token_type": "bearer"
+    }
+@router.get("/api/auth/me")
+def get_my_profile(current_user: User = Depends(get_current_user)):
+    return {
+        "id": current_user.id,
+        "name": current_user.name,
+        "email": current_user.email,
+        "role": current_user.role
+    }
+
+
+@router.post("/api/events", status_code=201)
+def create_new_event(
+    event_data: EventCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    # Only admins can create events
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Only admins can create events"
+        )
+
+    new_event = create_event(event_data, db)
+
+    if new_event is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Event code already exists"
+        )
+
+    if new_event is False:
+        raise HTTPException(
+            status_code=400,
+            detail="Event date must be in the future"
+        )
+
+    return {
+        "message": "Event created successfully",
+        "id": new_event.id,
+        "event_code": new_event.event_code,
+        "name": new_event.name,
+        "venue": new_event.venue,
+        "category": new_event.category,
+        "date_time": new_event.date_time,
+        "ticket_price": new_event.ticket_price,
+        "seats_available": new_event.seats_available
+    }
+
+def test_admin_cannot_create_duplicate_event_code(admin_token):
+    event_date = datetime.now(timezone.utc) + timedelta(days=10)
+
+    event_data = {
+        "event_code": "TEST-EVENT-001",
+        "name": "Python Developer Workshop",
+        "venue": "Bangalore",
+        "category": "Technology",
+        "date_time": event_date.isoformat(),
+        "ticket_price": 500.0,
+        "seats_available": 100
+    }
+
+    headers = {
+        "Authorization": f"Bearer {admin_token}"
+    }
+
+    first_response = client.post(
+        "/api/events",
+        headers=headers,
+        json=event_data
+    )
+
+    second_response = client.post(
+        "/api/events",
+        headers=headers,
+        json=event_data
+    )
+
+    assert first_response.status_code == 201
+    assert second_response.status_code == 400
+    assert second_response.json()["detail"] == "Event code already exists"
+
+def test_admin_cannot_create_past_event(admin_token):
+    event_date = datetime.now(timezone.utc) - timedelta(days=1)
+
+    response = client.post(
+        "/api/events",
+        headers={
+            "Authorization": f"Bearer {admin_token}"
+        },
+        json={
+            "event_code": "PAST-EVENT-001",
+            "name": "Old Python Workshop",
+            "venue": "Bangalore",
+            "category": "Technology",
+            "date_time": event_date.isoformat(),
+            "ticket_price": 500.0,
+            "seats_available": 100
+        }
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Event date must be in the future"
+
+def test_user_can_view_upcoming_events(admin_token):
+    event_date = datetime.now(timezone.utc) + timedelta(days=10)
+
+    response = client.post(
+        "/api/events",
+        headers={
+            "Authorization": f"Bearer {admin_token}"
+        },
+        json={
+            "event_code": "UPCOMING-001",
+            "name": "Java Workshop",
+            "venue": "Bangalore",
+            "category": "Technology",
+            "date_time": event_date.isoformat(),
+            "ticket_price": 300.0,
+            "seats_available": 50
+        }
+    )
+
+    assert response.status_code == 201
+
+    events_response = client.get("/api/events")
+
+    assert events_response.status_code == 200
+    assert any(
+        event["event_code"] == "UPCOMING-001"
+        for event in events_response.json()
+    )
+
+
+def test_user_can_search_events_by_category(admin_token):
+    event_date = datetime.now(timezone.utc) + timedelta(days=15)
+
+    response = client.post(
+        "/api/events",
+        headers={
+            "Authorization": f"Bearer {admin_token}"
+        },
+        json={
+            "event_code": "SEARCH-001",
+            "name": "Python Workshop",
+            "venue": "Bangalore",
+            "category": "Technology",
+            "date_time": event_date.isoformat(),
+            "ticket_price": 500.0,
+            "seats_available": 100
+        }
+    )
+
+    assert response.status_code == 201
+
+    search_response = client.get(
+        "/api/events/search",
+        params={"category": "Technology"}
+    )
+
+    assert search_response.status_code == 200
+    assert any(
+        event["event_code"] == "SEARCH-001"
+        for event in search_response.json()
+    )
+
+def test_user_can_search_events_by_name(admin_token):
+    event_date = datetime.now(timezone.utc) + timedelta(days=20)
+
+    response = client.post(
+        "/api/events",
+        headers={
+            "Authorization": f"Bearer {admin_token}"
+        },
+        json={
+            "event_code": "SEARCH-002",
+            "name": "Java Backend Workshop",
+            "venue": "Bangalore",
+            "category": "Technology",
+            "date_time": event_date.isoformat(),
+            "ticket_price": 400.0,
+            "seats_available": 80
+        }
+    )
+
+    assert response.status_code == 201
+
+    search_response = client.get(
+        "/api/events/search",
+        params={"name": "Java Backend"}
+    )
+
+    assert search_response.status_code == 200
+    assert any(
+        event["event_code"] == "SEARCH-002"
+        for event in search_response.json()
+    )
+I spotted two things in your code. Let's fix them carefully.
+
+1. Indentation error
+
+You currently have:
+   db.query(Event).filter(
+It has incorrect indentation. It should align with db = SessionLocal():
+    db.query(Event).filter(        Event.event_code.in_([            "TEST-EVENT-001",            "UPCOMING-001",            "SEARCH-001",            "SEARCH-002"        ])    ).delete()
+2. Your final cleanup is incomplete
+
+At the bottom of the fixture, you're deleting only TEST-EVENT-001. Replace:
+    db.query(Event).filter(        Event.event_code == event_code    ).delete()
+With:
+    db.query(Event).filter(        Event.event_code.in_([            "TEST-EVENT-001",            "UPCOMING-001",            "SEARCH-001",            "SEARCH-002"        ])    ).delete()
+This ensures all four test events are cleaned up before and after each test.
+
+One more important note: Your PAST-EVENT-001 test also creates no event, so it doesn't need cleanup.
+Now run:
+pytest tests/test_events.py -v
+Expected: 6 passed.
+
+Share the result. We'll proceed only after the tests are stable.
+please give me the full code i cant find thatr
+No problem. Replace the entire contents of backend/tests/test_events.py with the code below. This includes your existing four tests and the two new search tests, with the cleanup corrected.
+from datetime import datetime, timedelta, timezoneimport pytestfrom fastapi.testclient import TestClientfrom app.main import appfrom app.database import SessionLocalfrom app.models import User, Eventclient = TestClient(app)@pytest.fixturedef admin_token():    email = "admin@example.com"    test_event_codes = [        "TEST-EVENT-001",        "UPCOMING-001",        "SEARCH-001",        "SEARCH-002"    ]    db = SessionLocal()    # Clean up test events before running each test    db.query(Event).filter(        Event.event_code.in_(test_event_codes)    ).delete(synchronize_session=False)    db.query(User).filter(        User.email == email    ).delete(synchronize_session=False)    db.commit()
+After replacing the file
+Save it and run:
+pytest tests/test_events.py -v
+Expected: 6 passed
+The cleanup now runs before and after each test, preventing duplicate event codes from affecting later runs.
+
+Note: This fixture assumes no other test is using the same admin@example.com user concurrently.
+
+Send me the test output once it finishes.
+6 test case passed
+Excellent! 6/6 tests passed
+
+
+Your Event Search API is now working, and the tests are repeatable without duplicate-event conflicts.
+Progress so far
+Feature	Status
+User registration	Done
+User login and JWT	Done
+Admin event creation	Done
+List upcoming events	Done
+Search by category	Done
+Search by name	Done
+Next: Search by venue
+Add this test at the bottom of tests/test_events.py:
+def test_user_can_search_events_by_venue(admin_token):    event_date = datetime.now(timezone.utc) + timedelta(days=25)    response = client.post(        "/api/events",        headers={            "Authorization": f"Bearer {admin_token}"        },        json={            "event_code": "SEARCH-003",            "name": "Spring Boot Workshop",            "venue": "Mysore",            "category": "Technology",            "date_time": event_date.isoformat(),            "ticket_price": 600.0,            "seats_available": 60        }    )    assert response.status_code == 201    search_response = client.get(        "/api/events/search",        params={"venue": "Mysore"}    )    assert search_response.status_code == 200    assert any(        event["event_code"] == "SEARCH-003"        for event in search_response.json()    )
+Important: Add "SEARCH-003" to the test_event_codes list in your fixture so it is cleaned up before and after each test.
+
+Then run:
+pytest tests/test_events.py -v
+Expected: 7 tests passed.
+
+We'll continue one test at a time.
+yes 7 passed
+Fantastic! 7/7 tests passed
+
+
+Your Event Search feature now supports searching by:
+- Event name
+- Venue
+- Category
+Next: Test price range
+Let's verify that users can filter events by minimum and maximum ticket price.
+
+Add this test at the bottom of tests/test_events.py:
+def test_user_can_search_events_by_price_range(admin_token):    event_date = datetime.now(timezone.utc) + timedelta(days=30)    response = client.post(        "/api/events",        headers={            "Authorization": f"Bearer {admin_token}"        },        json={            "event_code": "SEARCH-004",            "name": "Advanced Java Workshop",            "venue": "Bangalore",            "category": "Technology",            "date_time": event_date.isoformat(),            "ticket_price": 750.0,            "seats_available": 50        }    )    assert response.status_code == 201    search_response = client.get(        "/api/events/search",        params={            "min_price": 500,            "max_price": 1000        }    )    assert search_response.status_code == 200    assert any(        event["event_code"] == "SEARCH-004"        for event in search_response.json()    )
+Don't forget: Add "SEARCH-004" to test_event_codes in your admin_token fixture.
+
+Run:
+pytest tests/test_events.py -v
+Expected: 8 tests passed.
+
+After this, we'll test date-range filtering and empty search results, then move to the next major feature: updating and deleting events.
+rootdir: C:\Users\shrut\incubyte-event-booking\backend
+plugins: anyio-4.16.0
+collected 8 items                                                                                                                       
+
+tests/test_events.py::test_admin_can_create_event PASSED                                                                          [ 12%]
+tests/test_events.py::test_admin_cannot_create_duplicate_event_code PASSED                                                        [ 25%]
+tests/test_events.py::test_admin_cannot_create_past_event PASSED                                                                  [ 37%]
+tests/test_events.py::test_user_can_view_upcoming_events PASSED                                                                   [ 50%]
+tests/test_events.py::test_user_can_search_events_by_category PASSED                                                              [ 62%]
+tests/test_events.py::test_user_can_search_events_by_name PASSED                                                                  [ 75%]
+tests/test_events.py::test_user_can_search_events_by_venue FAILED                                                                 [ 87%]
+tests/test_events.py::test_user_can_search_events_by_price_range PASSED                                                           [100%]
+
+=============================================================== FAILURES ===============================================================
+_________________________________________________ test_user_can_search_events_by_venue _________________________________________________
+
+admin_token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNzk2OTgwMjU5fQ.vjVeGl7Cr1F1IbN_cuphPM0HdCOO6Grs6mhQLD3DywY'
+
+    def test_user_can_search_events_by_venue(admin_token):
+        event_date = datetime.now(timezone.utc) + timedelta(days=25)
+    
+        response = client.post(
+            "/api/events",
+            headers={
+                "Authorization": f"Bearer {admin_token}"
+            },
+            json={
+                "event_code": "SEARCH-003",
+                "name": "Spring Boot Workshop",
+                "venue": "Mysore",
+                "category": "Technology",
+                "date_time": event_date.isoformat(),
+                "ticket_price": 600.0,
+                "seats_available": 60
+            }
+        )
+    
+>       assert response.status_code == 201
+E       assert 400 == 201
+E        +  where 400 = <Response [400 Bad Request]>.status_code
+
+tests\test_events.py:281: AssertionError
+=========================================================== warnings summary ===========================================================
+venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\shrut\incubyte-event-booking\backend\venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================================================= short test summary info ========================================================
+FAILED tests/test_events.py::test_user_can_search_events_by_venue - assert 400 == 201
+=============================================== 1 failed,
+Good progress! 7 out of 8 tests passed. The price-range test is also passing. We only need to fix the venue test.
+
+The failure is happening when the test tries to create the event SEARCH-003. It receives 400 Bad Request instead of 201. Most likely, that event code already exists in your SQLite database from an earlier test run.
+Step 1: Check the event code
+Open tests/test_events.py and find the admin_token fixture.
+
+Make sure "SEARCH-003" is included in the test_event_codes list:
+test_event_codes = [    "TEST-EVENT-001",    "UPCOMING-001",    "SEARCH-001",    "SEARCH-002",    "SEARCH-003",    "SEARCH-004"]
+This list should be used by the fixture to delete these test events both before and after each test.
+Step 2: Run the tests again
+In your backend terminal, run:
+pytest tests/test_events.py -v
+If the venue test still fails, please share the create_event() function from app/services/__init__.py. We can then identify the exact reason for the 400 response rather than guessing.
+
+Don't change the venue search logic yet—the failure occurs while creating the test event, before the search request is even made.
+
+ 
+
+

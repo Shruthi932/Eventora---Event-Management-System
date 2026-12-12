@@ -7,8 +7,14 @@ from datetime import datetime, timezone
 from app.schemas import EventCreate
 from app.models import Booking, Event
 
+import os
+from dotenv import load_dotenv
+load_dotenv()
 
+SECRET_KEY = os.getenv("SECRET_KEY")
 
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY is missing from environment variables")
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
@@ -39,7 +45,7 @@ from datetime import datetime, timedelta, timezone
 
 from app.schemas import UserLogin
 
-SECRET_KEY = "change-this-to-a-long-random-secret"
+
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 

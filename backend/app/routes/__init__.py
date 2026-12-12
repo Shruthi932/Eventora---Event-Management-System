@@ -1,21 +1,35 @@
-from fastapi import APIRouter, Depends, HTTPException,Body
+
+from datetime import datetime
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Body
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
-from app.services.auth import get_current_user
+
 from app.database import SessionLocal
-from app.schemas import UserRegister, UserLogin, EventCreate
-from app.services import cancel_booking
+from app.models import User
+from app.schemas import (
+    UserRegister,
+    UserLogin,
+    EventCreate,
+    EventUpdate,
+    BookingCreate
+)
+from app.services.auth import get_current_user
 from app.services import (
     register_user,
     login_user,
     create_event,
-    get_upcoming_events
+    get_upcoming_events,
+    search_events,
+    update_event,
+    delete_event,
+    create_booking,
+    add_event_seats,
+    get_user_bookings,
+    cancel_booking
 )
-from app.schemas import BookingCreate
-from app.services import create_booking
-from app.services import search_events, delete_event
-from app.services import add_event_seats
-from app.services import get_user_bookings
-from app.models import User, Event
+
 router = APIRouter()
 
 
@@ -27,8 +41,13 @@ def get_db():
         db.close()
 
 
+# ---------------- AUTHENTICATION ----------------
+
 @router.post("/api/auth/register", status_code=201)
-def register(user_data: UserRegister, db: Session = Depends(get_db)):
+def register(
+    user_data: UserRegister,
+    db: Session = Depends(get_db)
+):
     new_user = register_user(user_data, db)
 
     if new_user is None:
@@ -41,8 +60,14 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
         "message": "User registered successfully",
         "email": new_user.email
     }
+
+
+# JSON login for React frontend
 @router.post("/api/auth/login")
-def login(user_data: UserLogin, db: Session = Depends(get_db)):
+def login(
+    user_data: UserLogin,
+    db: Session = Depends(get_db)
+):
     access_token = login_user(user_data, db)
 
     if access_token is None:
@@ -55,8 +80,38 @@ def login(user_data: UserLogin, db: Session = Depends(get_db)):
         "access_token": access_token,
         "token_type": "bearer"
     }
+
+
+# Form-data login for Swagger Authorize
+@router.post("/api/auth/token")
+def login_for_access_token(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db)
+):
+    token = login_user(
+        UserLogin(
+            email=form_data.username,
+            password=form_data.password
+        ),
+        db
+    )
+
+    if token is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password"
+        )
+
+    return {
+        "access_token": token,
+        "token_type": "bearer"
+    }
+
+
 @router.get("/api/auth/me")
-def get_my_profile(current_user: User = Depends(get_current_user)):
+def get_my_profile(
+    current_user: User = Depends(get_current_user)
+):
     return {
         "id": current_user.id,
         "name": current_user.name,
@@ -65,13 +120,14 @@ def get_my_profile(current_user: User = Depends(get_current_user)):
     }
 
 
+# ---------------- EVENTS ----------------
+
 @router.post("/api/events", status_code=201)
 def create_new_event(
     event_data: EventCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    # Only admins can create events
     if current_user.role != "admin":
         raise HTTPException(
             status_code=403,
@@ -104,8 +160,11 @@ def create_new_event(
         "seats_available": new_event.seats_available
     }
 
+
 @router.get("/api/events")
-def list_upcoming_events(db: Session = Depends(get_db)):
+def list_upcoming_events(
+    db: Session = Depends(get_db)
+):
     events = get_upcoming_events(db)
 
     return [
@@ -122,9 +181,6 @@ def list_upcoming_events(db: Session = Depends(get_db)):
         for event in events
     ]
 
-
-from datetime import datetime
-from typing import Optional
 
 @router.get("/api/events/search")
 def search_events_route(
@@ -161,8 +217,8 @@ def search_events_route(
         }
         for event in events
     ]
-from app.schemas import EventUpdate
-from app.services import update_event
+
+
 @router.put("/api/events/{event_id}")
 def update_event_route(
     event_id: int,
@@ -193,7 +249,9 @@ def update_event_route(
         "date_time": updated_event.date_time,
         "ticket_price": updated_event.ticket_price,
         "seats_available": updated_event.seats_available
-    }    
+    }
+
+
 @router.delete("/api/events/{event_id}")
 def delete_event_route(
     event_id: int,
@@ -218,12 +276,16 @@ def delete_event_route(
         "message": "Event deleted successfully",
         "event_id": deleted_event.id
     }
+
+
+# ---------------- BOOKINGS ----------------
+
 @router.post("/api/events/{event_id}/book", status_code=201)
 def book_event(
     event_id: int,
     booking_data: BookingCreate,
     db: Session = Depends(get_db),
-    current_user=Depends(get_current_user)
+    current_user: User = Depends(get_current_user)
 ):
     booking = create_booking(
         event_id,
@@ -252,12 +314,13 @@ def book_event(
         "status": booking.status
     }
 
+
 @router.post("/api/events/{event_id}/add-seats")
 def add_seats(
     event_id: int,
     seats: int = Body(..., embed=True, gt=0),
     db: Session = Depends(get_db),
-    current_user=Depends(get_current_user)
+    current_user: User = Depends(get_current_user)
 ):
     if current_user.role != "admin":
         raise HTTPException(
@@ -279,10 +342,11 @@ def add_seats(
         "seats_available": event.seats_available
     }
 
+
 @router.get("/api/bookings/me")
 def my_bookings(
     db: Session = Depends(get_db),
-    current_user=Depends(get_current_user)
+    current_user: User = Depends(get_current_user)
 ):
     bookings = get_user_bookings(current_user.id, db)
 
@@ -298,13 +362,18 @@ def my_bookings(
         for booking in bookings
     ]
 
+
 @router.post("/api/bookings/{booking_id}/cancel")
 def cancel_user_booking(
     booking_id: int,
     db: Session = Depends(get_db),
-    current_user=Depends(get_current_user)
+    current_user: User = Depends(get_current_user)
 ):
-    result = cancel_booking(booking_id, current_user.id, db)
+    result = cancel_booking(
+        booking_id,
+        current_user.id,
+        db
+    )
 
     if result is None:
         raise HTTPException(
