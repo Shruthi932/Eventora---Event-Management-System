@@ -65,7 +65,18 @@ def login_user(user_data: UserLogin, db: Session):
 
     if not password_is_valid:
         return None
+        # Promote the configured admin account after successful login
+    admin_email = os.getenv("ADMIN_EMAIL")
 
+    if (
+        admin_email
+        and user.email.lower() == admin_email.strip().lower()
+        and user.role != "admin"
+    ):
+        user.role = "admin"
+        db.commit()
+        db.refresh(user)
+        
     expire = datetime.now(timezone.utc) + timedelta(
         minutes=ACCESS_TOKEN_EXPIRE_MINUTES
     )
