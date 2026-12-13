@@ -167,3 +167,21 @@ export async function cancelBooking(bookingId) {
 
   return data
 }
+
+// Get currently logged-in user's profile
+export async function getMyProfile(token) {
+  const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  })
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(getErrorMessage(data, 'Failed to fetch user profile.'))
+  }
+
+  return data
+}

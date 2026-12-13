@@ -9,7 +9,8 @@ import {
   logoutUser,
   bookEvent,
   getMyBookings,
-  cancelBooking
+  cancelBooking,
+   getMyProfile
 } from './api'
 import './App.css'
 
@@ -20,7 +21,7 @@ function App() {
 
   const [showAuth, setShowAuth] = useState(false)
   const [authMode, setAuthMode] = useState('login')
-  const [user, setUser] = useState(Boolean(localStorage.getItem('token')))
+ const [user, setUser] = useState(null)
   const [authError, setAuthError] = useState('')
   const [authMessage, setAuthMessage] = useState('')
   const [authLoading, setAuthLoading] = useState(false)
@@ -73,6 +74,8 @@ function App() {
   }
 
   // Login user
+  
+  // Login user
   async function handleLogin(userData) {
     try {
       setAuthError('')
@@ -84,8 +87,11 @@ function App() {
         throw new Error('Login failed. Please check your credentials.')
       }
 
-      saveToken(result.access_token)
-      setUser(true)
+      await saveToken(result.access_token)
+
+      const profile = await getMyProfile(result.access_token)
+
+      setUser(profile)
       setShowAuth(false)
       setAuthMessage('Login successful!')
     } catch (err) {
@@ -95,14 +101,19 @@ function App() {
     }
   }
 
+
+  // Logout user
+  
   // Logout user
   function handleLogout() {
     logoutUser()
-    setUser(false)
+    setUser(null)
     setBookings([])
     setShowBookings(false)
+    setShowAuth(false)
     setAuthMessage('Logged out successfully.')
   }
+
 
   // Fetch user's bookings
   async function handleViewBookings() {
@@ -295,8 +306,10 @@ async function handleCancelBooking(bookingId) {
   }
 
   // Fetch events when app loads
+  
+  // Fetch events and verify login when app loads
   useEffect(() => {
-    async function loadEvents() {
+    async function initializeApp() {
       try {
         const data = await getEvents()
         setEvents(data)
@@ -305,10 +318,23 @@ async function handleCancelBooking(bookingId) {
       } finally {
         setLoading(false)
       }
+
+      const token = localStorage.getItem('token')
+
+      if (token) {
+        try {
+          const profile = await getMyProfile(token)
+          setUser(profile)
+        } catch (err) {
+          logoutUser()
+          setUser(null)
+        }
+      }
     }
 
-    loadEvents()
+    initializeApp()
   }, [])
+
 
   return (
     <div className="app">
@@ -332,17 +358,29 @@ async function handleCancelBooking(bookingId) {
         )}
 
         <div className="nav-buttons">
-          {user ? (
-            <>
-              <button className="login-btn" onClick={handleViewBookings}>
-                My Bookings
-              </button>
+          
+{user ? (
+  <>
+    <span className="welcome-user">
+      Welcome, {user.name}
+    </span>
 
-              <button className="login-btn" onClick={handleLogout}>
-                Logout
-              </button>
-            </>
-          ) : (
+    {user.role === 'admin' && (
+      <span className="admin-badge">Admin</span>
+    )}
+
+    {user.role !== 'admin' && (
+      <button className="login-btn" onClick={handleViewBookings}>
+        My Bookings
+      </button>
+    )}
+
+    <button className="login-btn" onClick={handleLogout}>
+      Logout
+    </button>
+  </>
+) : (
+
             <>
               <button
                 className="login-btn"
@@ -681,12 +719,16 @@ async function handleCancelBooking(bookingId) {
                         className="book-btn"
                         onClick={() => {
                           if (!user) {
-                            setAuthMode('login')
-                            setAuthError('')
-                            setShowAuth(true)
-                            return
-                          }
+  setAuthMode('login')
+  setAuthError('')
+  setShowAuth(true)
+  return
+}
 
+if (user.role === 'admin') {
+  setBookingError('Admin accounts cannot book tickets.')
+  return
+}
                           setSelectedEvent(event)
                           setTicketCount(1)
                           setBookingError('')
@@ -890,6 +932,9 @@ async function handleCancelBooking(bookingId) {
       )}
 
       {authMessage && <p className="auth-message">{authMessage}</p>}
+      {bookingError && !selectedEvent && (
+  <p className="auth-error">{bookingError}</p>
+)}
       {bookingMessage && <p className="auth-message">{bookingMessage}</p>}
     </div>
   )
