@@ -4,9 +4,16 @@
 
 Eventora is a web-based event ticket booking application that allows users to discover upcoming events, search and filter events, book tickets, and manage their bookings.
 
-The application provides authentication for users and administrative functionality for managing events. It is built using FastAPI for the backend and React for the frontend, with SQLite for persistent data storage.
+The application provides user authentication and administrative functionality for managing events. It is built using FastAPI for the backend, React for the frontend, and SQLite for data storage.
 
-## 2. Features
+## 2. Live Application
+
+- **Frontend:** https://eventora-frontend-scpu.onrender.com
+- **Backend:** https://eventora-backend-6suc.onrender.com
+- **Swagger API Documentation:** https://eventora-backend-6suc.onrender.com/docs
+- **GitHub Repository:** https://github.com/Shruthi932/Eventora---Event-Management-System
+
+## 3. Features
 
 ### User Features
 - User registration and login.
@@ -32,7 +39,7 @@ The application provides authentication for users and administrative functionali
 - Prevent duplicate cancellations.
 - Store booking details, ticket count, total price, booking time, and status.
 
-## 3. Technology Stack
+## 4. Technology Stack
 
 | Component | Technologies |
 |---|---|
@@ -46,8 +53,9 @@ The application provides authentication for users and administrative functionali
 | API Documentation | Swagger UI |
 | Testing | Pytest, HTTPX |
 | Version Control | Git, GitHub |
+| Deployment | Render |
 
-## 4. Project Structure
+## 5. Project Structure
 
 ```text
 eventora/
@@ -60,6 +68,7 @@ eventora/
 │   │   ├── database.py
 │   │   └── main.py
 │   ├── tests/
+│   │   ├── __init__.py
 │   │   ├── test_auth.py
 │   │   └── test_events.py
 │   └── requirements.txt
@@ -73,11 +82,14 @@ eventora/
 │   │   └── api.js
 │   └── package.json
 │
+├── screenshots/
+├── prompts/
 ├── README.md
+├── TEST_REPORT.md
 └── .gitignore
 ```
 
-## 5. Installation and Setup
+## 6. Installation and Setup
 
 ### Prerequisites
 
@@ -131,7 +143,7 @@ http://127.0.0.1:8000/docs
 
 ### Frontend Setup
 
-Open another terminal:
+Open another terminal and navigate to the frontend directory:
 
 ```bash
 cd frontend
@@ -155,7 +167,7 @@ Frontend URL:
 http://localhost:5173
 ```
 
-## 6. API Endpoints
+## 7. API Endpoints
 
 ### Authentication
 
@@ -185,61 +197,97 @@ http://localhost:5173
 | GET | `/api/bookings/me` | View personal bookings |
 | POST | `/api/bookings/{booking_id}/cancel` | Cancel a booking |
 
-## 7. Database
+## 8. Database
 
-Eventora uses SQLite with SQLAlchemy ORM for persistent storage.
+Eventora uses SQLite with SQLAlchemy ORM for data storage.
 
-The database contains the following main entities:
+The database contains three main entities:
 
 - **Users:** Stores user details, email, hashed password, and role.
 - **Events:** Stores event information, date, venue, category, ticket price, and available seats.
 - **Bookings:** Stores user bookings, event references, ticket count, total price, booking timestamp, and booking status.
 
-## 8. Testing
+## 9. Testing
 
 Backend testing was performed using Pytest and HTTPX.
 
-The test cases cover:
+### Automated Testing
 
+The backend automated test suite contains 31 test cases.
+
+- 8 authentication tests.
+- 12 event management tests.
+- 11 ticket booking and seat management tests.
+
+**Result: 31 tests passed.**
+
+### Manual API Testing
+
+Manual API testing was performed using FastAPI Swagger UI.
+
+The following CRUD operations were tested using the admin account:
+
+| Operation | HTTP Method | Response |
+|---|---|---|
+| Create Event | POST | 201 Created |
+| Retrieve Events | GET | 200 OK |
+| Update Event | PUT | 200 OK |
+| Delete Event | DELETE | 204 No Content |
+
+Additional manual tests covered:
+
+- Admin-only event management permissions.
+- Normal user access restrictions.
+- Booking beyond available seat limits.
+- Prevention of booking cancellation by another user.
+
+### Frontend Manual Testing
+
+Frontend functionality was manually tested, including:
+
+- Homepage and event listing.
 - User registration and login.
-- Duplicate email and invalid credentials.
-- JWT authentication.
-- Event creation and management.
-- Event search and filtering.
-- Ticket booking and seat availability.
-- Booking cancellation and seat restoration.
-- Booking ownership and authorization.
-- Prevention of invalid cancellation.
+- Event search and filters.
+- Ticket booking.
+- My Bookings page.
+- Booking cancellation.
+- Booking status updates.
+- Seat restoration after cancellation.
+- Frontend and backend API integration.
 
-**Backend test result:** 31 tests passed.
+Refer to `TEST_REPORT.md` for the detailed testing documentation.
 
-Frontend functionality was manually tested, including authentication, event browsing, search filters, booking, viewing bookings, and cancellation.
-
-
-## 9. Application Screenshots
+## 10. Application Screenshots
 
 ### Eventora Homepage
+
 ![Homepage](screenshots/Homepage.png)
 
 ### Explore Events
+
 ![Events](screenshots/eventlist.png)
 
 ### Event Search and Filters
+
 ![Search and Filters](screenshots/search.png)
 
 ### Login and Registration
+
 ![Authentication](screenshots/sign up.png)
 
 ### My Bookings
+
 ![My Bookings](screenshots/mybookings.png)
 
 ### API Documentation
+
 ![Swagger UI](screenshots/swagger.png)
 
 ### Test Cases
+
 ![Test Case](screenshots/testcase.png)
 
-## 10. My AI Usage
+## 11. AI Usage
 
 AI tools were used as development assistants during this project.
 
@@ -252,19 +300,19 @@ They supported activities such as:
 - Preparing and reviewing test cases.
 - Improving project documentation.
 
-All generated suggestions were reviewed and tested during development. I used the application and API documentation to verify functionality and understand the implementation.
+AI-generated suggestions were reviewed and tested during development. I also used the application and API documentation to verify functionality and understand the implementation.
 
-## 11. Future Improvements
+## 12. Future Improvements
 
 - Add online payment integration.
 - Introduce email booking confirmations.
 - Add an admin dashboard for event analytics.
-- Deploy the application to a cloud platform.
 - Improve automated frontend testing.
 
 ---
 
-**Project:** Eventora – Event Ticket Booking System
-**Backend:** FastAPI
-**Frontend:** React.js
-**Database:** SQLite
+**Project:** Eventora – Event Ticket Booking System  
+**Backend:** FastAPI  
+**Frontend:** React.js  
+**Database:** SQLite  
+**Deployment:** Render
